@@ -1,0 +1,1728 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PayFlow — AI-Powered Accounts Payable Automation | Product Design Case Study</title>
+  <meta name="description" content="A self-initiated conceptual B2B fintech product design case study exploring AI-assisted accounts payable automation, human-in-the-loop governance, and enterprise financial workflows in INR." />
+
+  <!-- Google Fonts: Inter, Instrument Serif & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            serif: ['Instrument Serif', 'Georgia', 'serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            navy: '#0A1628',
+            charcoal: '#1E293B',
+            muted: '#64748B',
+            canvas: '#F7F8FA',
+            royal: '#1D4ED8',
+            emeraldFin: '#059669',
+            amberFin: '#D97706',
+            crimsonFin: '#DC2626',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --navy: #0A1628;
+      --charcoal: #1E293B;
+      --muted: #64748B;
+      --canvas: #F7F8FA;
+      --surface: #FFFFFF;
+      --border: #E2E8F0;
+      --royal: #1D4ED8;
+      --emerald: #059669;
+      --amber: #D97706;
+      --crimson: #DC2626;
+    }
+
+    body {
+      background-color: var(--canvas);
+      color: var(--charcoal);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .surface-card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: 0 1px 2px rgba(10, 22, 40, 0.03);
+    }
+
+    .screen-frame {
+      background-color: var(--surface);
+      border: 1px solid #CBD5E1;
+      box-shadow: 0 16px 40px -12px rgba(10, 22, 40, 0.08), 0 2px 6px rgba(10, 22, 40, 0.04);
+    }
+
+    .nav-link {
+      position: relative;
+    }
+    .nav-link.active {
+      color: var(--navy);
+      font-weight: 600;
+    }
+    .nav-link.active::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -21px;
+      height: 2px;
+      background-color: var(--royal);
+    }
+
+    .custom-scroll::-webkit-scrollbar {
+      height: 6px;
+      width: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: #F1F5F9;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 3px;
+    }
+  </style>
+</head>
+<body class="bg-[#F7F8FA] text-[#1E293B] selection:bg-[#DBEAFE] selection:text-[#0A1628]">
+
+  <!-- Subtle Reading Progress Line -->
+  <div class="fixed top-0 left-0 right-0 h-[2px] bg-[#E2E8F0] z-50">
+    <div id="reading-progress" class="h-full bg-[#1D4ED8] w-0 transition-all duration-100"></div>
+  </div>
+
+  <!-- Sticky Minimal Navigation Bar -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-sm border-b border-[#E2E8F0]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <!-- PayFlow Wordmark -->
+      <a href="#overview" class="flex items-center gap-2.5 focus:outline-none">
+        <svg width="26" height="26" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect width="28" height="28" rx="6" fill="#0A1628"/>
+          <path d="M8 9H16.5C18.433 9 20 10.567 20 12.5C20 14.433 18.433 16 16.5 16H11.5V20H8V9Z" fill="#FFFFFF"/>
+          <rect x="11.5" y="11.8" width="4.8" height="1.8" rx="0.9" fill="#0A1628"/>
+          <circle cx="18.5" cy="19.5" r="2.2" fill="#1D4ED8"/>
+        </svg>
+        <span class="text-[15px] font-bold tracking-tight text-[#0A1628]">PayFlow</span>
+      </a>
+
+      <!-- Clean Unnumbered Anchor Links -->
+      <nav aria-label="Case study navigation" class="hidden lg:flex items-center gap-7 text-[13px] font-medium text-[#64748B]">
+        <a href="#overview" class="nav-link hover:text-[#0A1628] transition-colors">Overview</a>
+        <a href="#context" class="nav-link hover:text-[#0A1628] transition-colors">Context</a>
+        <a href="#strategy" class="nav-link hover:text-[#0A1628] transition-colors">Strategy</a>
+        <a href="#intelligence" class="nav-link hover:text-[#0A1628] transition-colors">Intelligence</a>
+        <a href="#product" class="nav-link hover:text-[#0A1628] transition-colors">Product</a>
+        <a href="#system" class="nav-link hover:text-[#0A1628] transition-colors">System</a>
+        <a href="#reflection" class="nav-link hover:text-[#0A1628] transition-colors">Reflection</a>
+      </nav>
+
+      <!-- Right Action & Mobile Toggle -->
+      <div class="flex items-center gap-3">
+        <a href="#product" class="hidden sm:inline-flex items-center text-xs font-semibold px-3.5 py-1.5 rounded-md bg-[#0A1628] text-white hover:bg-[#1E293B] transition-colors">
+          Explore Interface
+        </a>
+        <button id="mobile-menu-btn" type="button" aria-label="Open navigation menu" aria-expanded="false" class="lg:hidden p-2 rounded-md border border-[#E2E8F0] text-[#0A1628] hover:bg-[#F7F8FA]">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobile-menu" class="hidden lg:hidden bg-white border-b border-[#E2E8F0] px-4 py-4">
+      <nav class="grid grid-cols-2 gap-2 text-xs font-medium text-[#475569]">
+        <a href="#overview" class="mobile-nav-link px-3 py-2 rounded-md hover:bg-[#F7F8FA] hover:text-[#0A1628]">Overview</a>
+        <a href="#context" class="mobile-nav-link px-3 py-2 rounded-md hover:bg-[#F7F8FA] hover:text-[#0A1628]">Context</a>
+        <a href="#strategy" class="mobile-nav-link px-3 py-2 rounded-md hover:bg-[#F7F8FA] hover:text-[#0A1628]">Strategy</a>
+        <a href="#intelligence" class="mobile-nav-link px-3 py-2 rounded-md hover:bg-[#F7F8FA] hover:text-[#0A1628]">Intelligence</a>
+        <a href="#product" class="mobile-nav-link px-3 py-2 rounded-md hover:bg-[#F7F8FA] hover:text-[#0A1628]">Product</a>
+        <a href="#system" class="mobile-nav-link px-3 py-2 rounded-md hover:bg-[#F7F8FA] hover:text-[#0A1628]">System</a>
+        <a href="#reflection" class="mobile-nav-link px-3 py-2 rounded-md hover:bg-[#F7F8FA] hover:text-[#0A1628]">Reflection</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- ===================================================================== -->
+    <!-- EDITORIAL HERO & OVERVIEW                                             -->
+    <!-- ===================================================================== -->
+    <section id="overview" class="bg-white border-b border-[#E2E8F0] pt-14 pb-20 sm:pt-20 sm:pb-28">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Category Tag -->
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#F7F8FA] border border-[#E2E8F0] text-[11px] font-medium tracking-wide text-[#475569] mb-7">
+          <span class="w-1.5 h-1.5 rounded-full bg-[#1D4ED8]"></span>
+          <span>Conceptual B2B FinTech SaaS Case Study</span>
+        </div>
+
+        <!-- Headline & Editorial Summary -->
+        <div class="max-w-4xl">
+          <h1 class="text-3xl sm:text-5xl lg:text-[56px] font-bold tracking-[-0.03em] text-[#0A1628] leading-[1.06] mb-6">
+            Making Accounts Payable More Intelligent, Controlled, and Transparent.
+          </h1>
+          <p class="text-base sm:text-lg text-[#475569] leading-relaxed max-w-2xl mb-10">
+            PayFlow is a self-initiated conceptual platform designed for Indian mid-market finance teams. It explores how human-in-the-loop AI can eliminate repetitive invoice keying and accelerate three-way PO/GRN matching—while preserving strict human authority over every approval and payout.
+          </p>
+        </div>
+
+        <!-- Clean Metadata Strip -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-5 py-5 border-y border-[#E2E8F0] mb-12">
+          <div>
+            <div class="text-[11px] uppercase tracking-wider text-[#64748B] font-medium mb-1">Role</div>
+            <div class="text-sm font-semibold text-[#0A1628]">Product Designer</div>
+          </div>
+          <div>
+            <div class="text-[11px] uppercase tracking-wider text-[#64748B] font-medium mb-1">Type</div>
+            <div class="text-sm font-semibold text-[#0A1628]">Self-Initiated Concept</div>
+          </div>
+          <div>
+            <div class="text-[11px] uppercase tracking-wider text-[#64748B] font-medium mb-1">Focus</div>
+            <div class="text-sm font-semibold text-[#0A1628]">Workflow, AI UX &amp; Enterprise UI</div>
+          </div>
+          <div>
+            <div class="text-[11px] uppercase tracking-wider text-[#64748B] font-medium mb-1">Currency</div>
+            <div class="text-sm font-semibold text-[#0A1628] font-mono">INR (₹)</div>
+          </div>
+        </div>
+
+        <!-- Live-Rendered PayFlow Command Center Preview Frame -->
+        <div class="screen-frame rounded-lg overflow-hidden bg-white">
+          <div class="bg-[#0A1628] text-white px-4 py-2.5 flex items-center justify-between text-xs">
+            <div class="flex items-center gap-3">
+              <div class="flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-[#334155]"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-[#334155]"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-[#334155]"></span>
+              </div>
+              <span class="font-mono text-[11px] text-[#94A3B8]">app.payflow.in / command-center</span>
+            </div>
+            <span class="hidden sm:inline font-mono text-[11px] text-[#94A3B8]">FY 2026–27 · Meridian Manufacturing Pvt. Ltd.</span>
+          </div>
+
+          <div class="p-5 sm:p-6 space-y-5">
+            <!-- Priority Alert Strip -->
+            <div class="p-3.5 rounded-md bg-[#FEF2F2] border border-[#FECACA] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="flex items-start gap-2.5 text-xs text-[#7F1D1D]">
+                <span class="mt-1 w-2 h-2 rounded-full bg-[#DC2626] shrink-0"></span>
+                <span>
+                  <strong>Three-Way Match Exception:</strong> <span class="font-mono">INV-2026-0842</span> (Bharat Industrial Logistics Pvt. Ltd.) exceeds <span class="font-mono">PO-4410</span> by <span class="font-mono font-semibold">+₹60,000</span> due to an unapproved freight surcharge. Automatically held from payment.
+                </span>
+              </div>
+              <a href="#screen-three-way" class="text-xs font-semibold text-[#DC2626] hover:underline shrink-0">Inspect Exception →</a>
+            </div>
+
+            <!-- Live KPI Summary -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div class="p-3.5 rounded-md border border-[#E2E8F0] bg-[#F7F8FA]">
+                <div class="text-[11px] text-[#64748B] font-medium">Total Payables</div>
+                <div class="text-lg sm:text-xl font-bold font-mono tabular-nums text-[#0A1628] mt-1">₹15,45,700</div>
+              </div>
+              <div class="p-3.5 rounded-md border border-[#E2E8F0] bg-[#F7F8FA]">
+                <div class="text-[11px] text-[#64748B] font-medium">Due This Week</div>
+                <div class="text-lg sm:text-xl font-bold font-mono tabular-nums text-[#0A1628] mt-1">₹10,95,700</div>
+              </div>
+              <div class="p-3.5 rounded-md border border-[#FDE68A] bg-[#FFFBEB]">
+                <div class="text-[11px] text-[#92400E] font-medium">Pending Approval</div>
+                <div class="text-lg sm:text-xl font-bold font-mono tabular-nums text-[#D97706] mt-1">₹6,20,000</div>
+              </div>
+              <div class="p-3.5 rounded-md border border-[#FECACA] bg-[#FEF2F2]">
+                <div class="text-[11px] text-[#991B1B] font-medium">Active Exceptions</div>
+                <div class="text-lg sm:text-xl font-bold font-mono tabular-nums text-[#DC2626] mt-1">₹5,10,000</div>
+              </div>
+            </div>
+
+            <!-- Compact Unified Ledger Preview -->
+            <div class="border border-[#E2E8F0] rounded-md overflow-x-auto custom-scroll">
+              <table class="w-full text-left border-collapse min-w-[620px]">
+                <thead>
+                  <tr class="bg-[#F7F8FA] border-b border-[#E2E8F0] text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
+                    <th class="py-2.5 px-3.5">Vendor</th>
+                    <th class="py-2.5 px-3.5">Invoice #</th>
+                    <th class="py-2.5 px-3.5">PO Ref</th>
+                    <th class="py-2.5 px-3.5 text-right">Amount (INR)</th>
+                    <th class="py-2.5 px-3.5">Status</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-[#E2E8F0] text-xs">
+                  <tr class="hover:bg-[#F7F8FA]">
+                    <td class="py-2.5 px-3.5 font-medium text-[#0A1628]">Bharat Industrial Logistics Pvt. Ltd.</td>
+                    <td class="py-2.5 px-3.5 font-mono text-[#475569]">INV-2026-0842</td>
+                    <td class="py-2.5 px-3.5 font-mono text-[#475569]">PO-4410</td>
+                    <td class="py-2.5 px-3.5 font-mono tabular-nums text-right font-semibold text-[#0A1628]">₹5,10,000</td>
+                    <td class="py-2.5 px-3.5"><span class="inline-flex px-2 py-0.5 rounded text-[11px] font-medium bg-[#FEF2F2] text-[#DC2626]">Exception</span></td>
+                  </tr>
+                  <tr class="hover:bg-[#F7F8FA]">
+                    <td class="py-2.5 px-3.5 font-medium text-[#0A1628]">Zenith Precision Components</td>
+                    <td class="py-2.5 px-3.5 font-mono text-[#475569]">INV-2026-0839</td>
+                    <td class="py-2.5 px-3.5 font-mono text-[#475569]">PO-4402</td>
+                    <td class="py-2.5 px-3.5 font-mono tabular-nums text-right font-semibold text-[#0A1628]">₹6,20,000</td>
+                    <td class="py-2.5 px-3.5"><span class="inline-flex px-2 py-0.5 rounded text-[11px] font-medium bg-[#FFFBEB] text-[#D97706]">Pending Approval</span></td>
+                  </tr>
+                  <tr class="hover:bg-[#F7F8FA]">
+                    <td class="py-2.5 px-3.5 font-medium text-[#0A1628]">Apex Cloud Infrastructure</td>
+                    <td class="py-2.5 px-3.5 font-mono text-[#475569]">INV-2026-0835</td>
+                    <td class="py-2.5 px-3.5 font-mono text-[#475569]">PO-4398</td>
+                    <td class="py-2.5 px-3.5 font-mono tabular-nums text-right font-semibold text-[#0A1628]">₹2,85,000</td>
+                    <td class="py-2.5 px-3.5"><span class="inline-flex px-2 py-0.5 rounded text-[11px] font-medium bg-[#ECFDF5] text-[#059669]">Ready for Payment</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Honest Framing Callout -->
+        <div class="mt-10 p-4 rounded-md bg-[#F7F8FA] border border-[#E2E8F0] flex items-start gap-3 text-xs text-[#475569] leading-relaxed">
+          <svg class="w-4 h-4 text-[#1D4ED8] shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+          <div>
+            <strong class="text-[#0A1628]">Editorial &amp; Conceptual Framing:</strong> PayFlow is a self-initiated product design exploration, not a launched commercial product or client engagement. No user interviews, quotes, testimonials, or measured business outcomes have been fabricated. Secondary industry research is explicitly separated from design assumptions requiring future validation.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- PROJECT CONTEXT & THE OPERATIONAL REALITY                             -->
+    <!-- ===================================================================== -->
+    <section id="context" class="py-20 sm:py-28 border-b border-[#E2E8F0]">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+          <div class="lg:col-span-5">
+            <p class="font-mono text-xs uppercase tracking-wider text-[#1D4ED8] font-semibold mb-3">The Operational Reality</p>
+            <h2 class="text-2xl sm:text-4xl font-bold tracking-tight text-[#0A1628] leading-tight">
+              Why accounts payable breaks down as transaction volume scales.
+            </h2>
+          </div>
+          <div class="lg:col-span-7 space-y-4 text-sm sm:text-base text-[#475569] leading-relaxed">
+            <p>
+              In many growing B2B organizations, accounts payable is less a unified financial system and more a patchwork of email attachments, WhatsApp forwards, spreadsheets, and legacy accounting software.
+            </p>
+            <p>
+              Every invoice must pass through seven distinct operational handoffs—from initial receipt and GSTIN/line-item entry to purchase order matching, variance investigation, multi-stage approvals, NEFT/RTGS preparation, and statutory audit archiving. When these stages live in disconnected tools, minor upstream typos cascade into payment holds, late fees, and month-end reconciliation fatigue.
+            </p>
+          </div>
+        </div>
+
+        <!-- 7-Stage Horizontal Process Diagram -->
+        <div class="surface-card rounded-lg p-6 sm:p-7 bg-white">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6">
+            <div>
+              <h3 class="text-sm font-bold text-[#0A1628]">The Seven-Stage Accounts Payable Lifecycle</h3>
+              <p class="text-xs text-[#64748B]">Mapping where manual workload and financial control risk concentrate in legacy workflows.</p>
+            </div>
+            <div class="flex items-center gap-4 text-[11px] font-medium">
+              <span class="inline-flex items-center gap-1.5 text-[#D97706]"><span class="w-2 h-2 rounded-full bg-[#D97706]"></span> Manual Bottleneck</span>
+              <span class="inline-flex items-center gap-1.5 text-[#DC2626]"><span class="w-2 h-2 rounded-full bg-[#DC2626]"></span> Control Risk</span>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto custom-scroll pb-2">
+            <div class="flex items-stretch gap-2.5 min-w-[860px]">
+              <div class="flex-1 bg-[#F7F8FA] border border-[#E2E8F0] rounded-md p-3.5 flex flex-col justify-between">
+                <div>
+                  <div class="text-xs font-bold text-[#0A1628]">Invoice Received</div>
+                  <p class="text-[11px] text-[#64748B] mt-1">Email PDFs, vendor portals, chat forwards</p>
+                </div>
+                <span class="mt-3 text-[10px] font-medium px-2 py-0.5 rounded bg-[#FFFBEB] text-[#D97706] w-fit">Disconnected</span>
+              </div>
+              <div class="flex items-center text-[#94A3B8]">→</div>
+              <div class="flex-1 bg-[#FFFBEB] border border-[#FDE68A] rounded-md p-3.5 flex flex-col justify-between">
+                <div>
+                  <div class="text-xs font-bold text-[#0A1628]">Data Entry</div>
+                  <p class="text-[11px] text-[#64748B] mt-1">Manual GSTIN, HSN &amp; tax line keying</p>
+                </div>
+                <span class="mt-3 text-[10px] font-medium px-2 py-0.5 rounded bg-white text-[#D97706] border border-[#FDE68A] w-fit">High Effort</span>
+              </div>
+              <div class="flex items-center text-[#94A3B8]">→</div>
+              <div class="flex-1 bg-[#FEF2F2] border border-[#FECACA] rounded-md p-3.5 flex flex-col justify-between">
+                <div>
+                  <div class="text-xs font-bold text-[#0A1628]">Verification</div>
+                  <p class="text-[11px] text-[#64748B] mt-1">Cross-checking PO &amp; GRN documents</p>
+                </div>
+                <span class="mt-3 text-[10px] font-medium px-2 py-0.5 rounded bg-white text-[#DC2626] border border-[#FECACA] w-fit">Mismatch Risk</span>
+              </div>
+              <div class="flex items-center text-[#94A3B8]">→</div>
+              <div class="flex-1 bg-[#FEF2F2] border border-[#FECACA] rounded-md p-3.5 flex flex-col justify-between">
+                <div>
+                  <div class="text-xs font-bold text-[#0A1628]">Exception Handling</div>
+                  <p class="text-[11px] text-[#64748B] mt-1">Untracked email variance threads</p>
+                </div>
+                <span class="mt-3 text-[10px] font-medium px-2 py-0.5 rounded bg-white text-[#DC2626] border border-[#FECACA] w-fit">Opaque Holds</span>
+              </div>
+              <div class="flex items-center text-[#94A3B8]">→</div>
+              <div class="flex-1 bg-[#FFFBEB] border border-[#FDE68A] rounded-md p-3.5 flex flex-col justify-between">
+                <div>
+                  <div class="text-xs font-bold text-[#0A1628]">Approval</div>
+                  <p class="text-[11px] text-[#64748B] mt-1">Stalled sign-offs without SLA visibility</p>
+                </div>
+                <span class="mt-3 text-[10px] font-medium px-2 py-0.5 rounded bg-white text-[#D97706] border border-[#FDE68A] w-fit">Delayed</span>
+              </div>
+              <div class="flex items-center text-[#94A3B8]">→</div>
+              <div class="flex-1 bg-[#F7F8FA] border border-[#E2E8F0] rounded-md p-3.5 flex flex-col justify-between">
+                <div>
+                  <div class="text-xs font-bold text-[#0A1628]">Payment</div>
+                  <p class="text-[11px] text-[#64748B] mt-1">Manual NEFT/RTGS bank file prep</p>
+                </div>
+                <span class="mt-3 text-[10px] font-medium px-2 py-0.5 rounded bg-[#F1F5F9] text-[#475569] w-fit">High Stakes</span>
+              </div>
+              <div class="flex items-center text-[#94A3B8]">→</div>
+              <div class="flex-1 bg-[#F7F8FA] border border-[#E2E8F0] rounded-md p-3.5 flex flex-col justify-between">
+                <div>
+                  <div class="text-xs font-bold text-[#0A1628]">Audit</div>
+                  <p class="text-[11px] text-[#64748B] mt-1">Retroactive statutory trail assembly</p>
+                </div>
+                <span class="mt-3 text-[10px] font-medium px-2 py-0.5 rounded bg-[#F1F5F9] text-[#475569] w-fit">Fragmented</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Discovery & Assumptions Matrix -->
+        <div class="space-y-6">
+          <div class="max-w-3xl">
+            <h3 class="text-xl sm:text-2xl font-bold tracking-tight text-[#0A1628] mb-2">Secondary Research vs. Design Assumptions</h3>
+            <p class="text-sm text-[#475569] leading-relaxed">
+              Because PayFlow is a conceptual exploration, established AP industry patterns are kept strictly distinct from product hypotheses that require validation with real finance teams.
+            </p>
+          </div>
+
+          <div class="surface-card rounded-lg overflow-hidden bg-white">
+            <div class="overflow-x-auto custom-scroll">
+              <table class="w-full text-left border-collapse min-w-[700px]">
+                <thead>
+                  <tr class="bg-[#F7F8FA] border-b border-[#E2E8F0] text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
+                    <th class="py-3 px-5 w-44">Operational Theme</th>
+                    <th class="py-3 px-5">Secondary Research Insight</th>
+                    <th class="py-3 px-5">Design Assumption Requiring Validation</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-[#E2E8F0] text-xs">
+                  <tr>
+                    <td class="py-3.5 px-5 font-semibold text-[#0A1628]">Manual Workload</td>
+                    <td class="py-3.5 px-5 text-[#475569]">Manual invoice keying and line-item coding consume the majority of AP specialist hours during month-end close.</td>
+                    <td class="py-3.5 px-5 text-[#475569]"><span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-[#FFFBEB] text-[#D97706] mr-1.5">Assumption</span> Reviewing pre-filled AI fields is faster than manual entry only when confidence levels are transparent.</td>
+                  </tr>
+                  <tr>
+                    <td class="py-3.5 px-5 font-semibold text-[#0A1628]">Data Accuracy</td>
+                    <td class="py-3.5 px-5 text-[#475569]">GSTIN typos, duplicate invoice numbers, and tax mismatches trigger Input Tax Credit (ITC) rework.</td>
+                    <td class="py-3.5 px-5 text-[#475569]"><span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-[#FFFBEB] text-[#D97706] mr-1.5">Assumption</span> Gating low-confidence fields (&lt;80%) prevents silent OCR errors from entering approval queues.</td>
+                  </tr>
+                  <tr>
+                    <td class="py-3.5 px-5 font-semibold text-[#0A1628]">Exception Management</td>
+                    <td class="py-3.5 px-5 text-[#475569]">Price or quantity variances between PO, GRN, and invoice stall processing in untracked email threads.</td>
+                    <td class="py-3.5 px-5 text-[#475569]"><span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-[#FFFBEB] text-[#D97706] mr-1.5">Assumption</span> Isolating exceptions into a dedicated triage workspace speeds up high-value variance resolution.</td>
+                  </tr>
+                  <tr>
+                    <td class="py-3.5 px-5 font-semibold text-[#0A1628]">Approval Visibility</td>
+                    <td class="py-3.5 px-5 text-[#475569]">Finance teams struggle to see which department head is holding up an invoice prior to its due date.</td>
+                    <td class="py-3.5 px-5 text-[#475569]"><span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-[#FFFBEB] text-[#D97706] mr-1.5">Assumption</span> Surfacing SLA pending timers and policy rules reduces manual follow-up nudges.</td>
+                  </tr>
+                  <tr>
+                    <td class="py-3.5 px-5 font-semibold text-[#0A1628]">Payment Control</td>
+                    <td class="py-3.5 px-5 text-[#475569]">Disbursements require verifying beneficiary IFSC/account details, holds, and dual-authorization controls.</td>
+                    <td class="py-3.5 px-5 text-[#475569]"><span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-[#FFFBEB] text-[#D97706] mr-1.5">Assumption</span> Controllers will reject autonomous AI payouts and require explicit human batch authorization gates.</td>
+                  </tr>
+                  <tr>
+                    <td class="py-3.5 px-5 font-semibold text-[#0A1628]">Auditability</td>
+                    <td class="py-3.5 px-5 text-[#475569]">Reconstructing who approved a variance or edited an invoice field is slow during statutory audits.</td>
+                    <td class="py-3.5 px-5 text-[#475569]"><span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-[#FFFBEB] text-[#D97706] mr-1.5">Assumption</span> Embedding immutable event logs directly inside invoice and payment panels builds audit confidence.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Three Realistic Role Profiles -->
+        <div class="space-y-6">
+          <div class="max-w-3xl">
+            <h3 class="text-xl sm:text-2xl font-bold tracking-tight text-[#0A1628] mb-2">Role Profiles &amp; Segregation of Duties</h3>
+            <p class="text-sm text-[#475569]">Enterprise accounts payable relies on clear separation between preparation, operational approval, and disbursement control.</p>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="surface-card rounded-lg p-6">
+              <div class="pb-3.5 mb-4 border-b border-[#E2E8F0]">
+                <span class="font-mono text-[11px] uppercase tracking-wider text-[#1D4ED8] font-semibold">Execution</span>
+                <h4 class="text-base font-bold text-[#0A1628] mt-1">Accounts Payable Specialist</h4>
+              </div>
+              <dl class="space-y-3 text-xs">
+                <div><dt class="font-semibold text-[#0A1628]">Responsibilities</dt><dd class="text-[#475569] mt-0.5">Invoice intake, GL coding, 3-way PO/GRN match preparation, and initial exception triage.</dd></div>
+                <div><dt class="font-semibold text-[#0A1628]">Core Workflow</dt><dd class="text-[#475569] mt-0.5">Verifies low-confidence OCR fields, checks duplicate alerts, and investigates price/quantity variances.</dd></div>
+                <div><dt class="font-semibold text-[#0A1628]">Pain Points</dt><dd class="text-[#475569] mt-0.5">Repetitive manual entry, missing PO references, and switching across PDF viewers and ERP tabs.</dd></div>
+                <div><dt class="font-semibold text-[#0A1628]">Needs</dt><dd class="text-[#475569] mt-0.5">Dense scannable tables, transparent confidence flags, and structured vendor clarification actions.</dd></div>
+                <div class="pt-2 border-t border-[#F1F5F9]"><dt class="font-semibold text-[#0A1628]">Key Decisions</dt><dd class="text-[#475569] mt-0.5">Confirm extracted GSTIN/totals; place mismatched invoices on hold or escalate.</dd></div>
+              </dl>
+            </div>
+
+            <div class="surface-card rounded-lg p-6">
+              <div class="pb-3.5 mb-4 border-b border-[#E2E8F0]">
+                <span class="font-mono text-[11px] uppercase tracking-wider text-[#1D4ED8] font-semibold">Oversight</span>
+                <h4 class="text-base font-bold text-[#0A1628] mt-1">Finance Manager</h4>
+              </div>
+              <dl class="space-y-3 text-xs">
+                <div><dt class="font-semibold text-[#0A1628]">Responsibilities</dt><dd class="text-[#475569] mt-0.5">Department budget checks, Stage 1 approval routing, cash-flow timing, and bottleneck resolution.</dd></div>
+                <div><dt class="font-semibold text-[#0A1628]">Core Workflow</dt><dd class="text-[#475569] mt-0.5">Clears pending approval queues, monitors upcoming weekly liabilities, and resolves escalated exceptions.</dd></div>
+                <div><dt class="font-semibold text-[#0A1628]">Pain Points</dt><dd class="text-[#475569] mt-0.5">Approving bills via email without PO context; missed early-payment windows due to hidden delays.</dd></div>
+                <div><dt class="font-semibold text-[#0A1628]">Needs</dt><dd class="text-[#475569] mt-0.5">Concise approval summaries with match status, policy citations, and SLA aging indicators.</dd></div>
+                <div class="pt-2 border-t border-[#F1F5F9]"><dt class="font-semibold text-[#0A1628]">Key Decisions</dt><dd class="text-[#475569] mt-0.5">Approve, request changes, reject, or reassign invoices within department thresholds.</dd></div>
+              </dl>
+            </div>
+
+            <div class="surface-card rounded-lg p-6">
+              <div class="pb-3.5 mb-4 border-b border-[#E2E8F0]">
+                <span class="font-mono text-[11px] uppercase tracking-wider text-[#1D4ED8] font-semibold">Governance</span>
+                <h4 class="text-base font-bold text-[#0A1628] mt-1">Financial Controller</h4>
+              </div>
+              <dl class="space-y-3 text-xs">
+                <div><dt class="font-semibold text-[#0A1628]">Responsibilities</dt><dd class="text-[#475569] mt-0.5">Policy enforcement, high-value Stage 2 authorization, payment batch release, and audit readiness.</dd></div>
+                <div><dt class="font-semibold text-[#0A1628]">Core Workflow</dt><dd class="text-[#475569] mt-0.5">Authorizes scheduled NEFT/RTGS batches, verifies penny-drop bank details, and audits overrides.</dd></div>
+                <div><dt class="font-semibold text-[#0A1628]">Pain Points</dt><dd class="text-[#475569] mt-0.5">Black-box automation risks, duplicate payment exposure, and incomplete audit trails.</dd></div>
+                <div><dt class="font-semibold text-[#0A1628]">Needs</dt><dd class="text-[#475569] mt-0.5">Strict human-only disbursement gates, immutable audit logs, and clear cash-outflow schedules.</dd></div>
+                <div class="pt-2 border-t border-[#F1F5F9]"><dt class="font-semibold text-[#0A1628]">Key Decisions</dt><dd class="text-[#475569] mt-0.5">Authorize final payment batches; block disputed or high-risk vendor disbursements.</dd></div>
+              </dl>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- PRODUCT STRATEGY, WORKFLOW TRANSFORMATION & ARCHITECTURE              -->
+    <!-- ===================================================================== -->
+    <section id="strategy" class="py-20 sm:py-28 bg-white border-b border-[#E2E8F0]">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10">
+          <div class="lg:col-span-5">
+            <p class="font-mono text-xs uppercase tracking-wider text-[#1D4ED8] font-semibold mb-3">Product Strategy</p>
+            <h2 class="text-2xl sm:text-4xl font-bold tracking-tight text-[#0A1628] leading-tight mb-4">
+              Five principles governing every interaction.
+            </h2>
+            <p class="font-serif italic text-xl text-[#475569] leading-snug">
+              "In enterprise finance, quiet inline intelligence with transparent math builds far more trust than black-box automation."
+            </p>
+          </div>
+          <div class="lg:col-span-7 divide-y divide-[#E2E8F0] border-t border-b border-[#E2E8F0]">
+            <div class="py-4">
+              <h3 class="text-sm font-bold text-[#0A1628]">Automate repetitive work, not financial accountability.</h3>
+              <p class="text-xs text-[#475569] mt-1">AI handles OCR parsing, 3-way math, and routing drafts; humans retain sole authority to verify uncertain fields, resolve variances, and release funds.</p>
+            </div>
+            <div class="py-4">
+              <h3 class="text-sm font-bold text-[#0A1628]">Make exceptions visible and actionable.</h3>
+              <p class="text-xs text-[#475569] mt-1">Variances, duplicates, and missing POs are isolated in a dedicated Exception Queue with exact INR delta calculations and one-click hold actions.</p>
+            </div>
+            <div class="py-4">
+              <h3 class="text-sm font-bold text-[#0A1628]">Explain AI recommendations.</h3>
+              <p class="text-xs text-[#475569] mt-1">Every confidence score, duplicate alert, and routing suggestion displays plain-language reasoning and cites the exact document or policy rule behind it.</p>
+            </div>
+            <div class="py-4">
+              <h3 class="text-sm font-bold text-[#0A1628]">Preserve human approval authority.</h3>
+              <p class="text-xs text-[#475569] mt-1">PayFlow is architecturally prevented from silently approving invoices or initiating bank transfers; multi-stage approvals and batch releases are strictly human-executed.</p>
+            </div>
+            <div class="py-4">
+              <h3 class="text-sm font-bold text-[#0A1628]">Maintain traceability across the workflow.</h3>
+              <p class="text-xs text-[#475569] mt-1">Every field edit, exception hold, approval sign-off, and payment batch authorization is timestamped and attributed to a user in an inline audit trail.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Current vs. Proposed Workflow -->
+        <div class="space-y-6">
+          <h3 class="text-xl sm:text-2xl font-bold tracking-tight text-[#0A1628]">Current vs. Proposed PayFlow Workflow</h3>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="rounded-lg border border-[#E2E8F0] bg-[#F7F8FA] p-6">
+              <div class="flex items-center justify-between pb-3.5 mb-4 border-b border-[#E2E8F0]">
+                <h4 class="text-sm font-bold text-[#0A1628]">Current Fragmented Workflow</h4>
+                <span class="font-mono text-[10px] px-2 py-0.5 rounded bg-[#FEF2F2] text-[#DC2626]">High Friction</span>
+              </div>
+              <ul class="space-y-3 text-xs text-[#475569]">
+                <li><strong class="text-[#0A1628]">Manual Intake:</strong> Invoices scattered across email inboxes, WhatsApp, and vendor portals.</li>
+                <li><strong class="text-[#0A1628]">Repeated Entry:</strong> Manual keying of GSTINs, line items, and tax splits into ERP.</li>
+                <li><strong class="text-[#0A1628]">Manual Matching:</strong> Cross-checking POs and GRNs in spreadsheets.</li>
+                <li><strong class="text-[#0A1628]">Disconnected Exceptions:</strong> Discrepancies chased via untracked email threads.</li>
+                <li><strong class="text-[#0A1628]">Email Approvals:</strong> No SLA visibility or automated policy enforcement.</li>
+                <li><strong class="text-[#0A1628]">Separate Payment Tracking:</strong> Manual bank uploads and retroactive audit assembly.</li>
+              </ul>
+            </div>
+
+            <div class="rounded-lg border border-[#BFDBFE] bg-white p-6 shadow-xs">
+              <div class="flex items-center justify-between pb-3.5 mb-4 border-b border-[#E2E8F0]">
+                <h4 class="text-sm font-bold text-[#0A1628]">Proposed PayFlow Workflow</h4>
+                <span class="font-mono text-[10px] px-2 py-0.5 rounded bg-[#ECFDF5] text-[#059669]">AI-Assisted · Human-Controlled</span>
+              </div>
+              <ul class="space-y-3 text-xs text-[#475569]">
+                <li><strong class="text-[#0A1628]">Centralized Intake:</strong> Unified upload, forwarding alias, and vendor inbox.</li>
+                <li><strong class="text-[#0A1628]">AI Extraction + Confidence:</strong> Auto-parsed fields with mandatory human review for &lt;80% confidence.</li>
+                <li><strong class="text-[#0A1628]">Automated 3-Way Suggestions:</strong> Instant PO, GRN, and invoice variance calculation.</li>
+                <li><strong class="text-[#0A1628]">Prioritized Exception Queue:</strong> Dedicated triage workspace for mismatches and duplicates.</li>
+                <li><strong class="text-[#0A1628]">Structured Approvals:</strong> Rule-based multi-stage human sign-offs with SLA timers.</li>
+                <li><strong class="text-[#0A1628]">Controlled Payment &amp; Audit:</strong> Verified NEFT/RTGS batches, dual-control release, immutable trail.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- Product Architecture Sitemap -->
+        <div class="space-y-6">
+          <div class="max-w-3xl">
+            <h3 class="text-xl sm:text-2xl font-bold tracking-tight text-[#0A1628] mb-2">Product Architecture</h3>
+            <p class="text-sm text-[#475569]">Eight core modules structured around the operational sequence of accounts payable.</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="p-4 rounded-md border border-[#E2E8F0] bg-[#F7F8FA]">
+              <div class="text-sm font-bold text-[#0A1628]">Overview</div>
+              <p class="text-xs text-[#64748B] mt-1">Command Center KPIs, 7-day cash outflow, priority alerts, activity feed.</p>
+            </div>
+            <div class="p-4 rounded-md border border-[#E2E8F0] bg-[#F7F8FA]">
+              <div class="text-sm font-bold text-[#0A1628]">Invoices</div>
+              <p class="text-xs text-[#64748B] mt-1">Dense ledger table, slide-over detail panel, AI OCR verification.</p>
+            </div>
+            <div class="p-4 rounded-md border border-[#E2E8F0] bg-[#F7F8FA]">
+              <div class="text-sm font-bold text-[#0A1628]">Exceptions</div>
+              <p class="text-xs text-[#64748B] mt-1">3-way match variances, duplicate warnings, missing PO holds.</p>
+            </div>
+            <div class="p-4 rounded-md border border-[#E2E8F0] bg-[#F7F8FA]">
+              <div class="text-sm font-bold text-[#0A1628]">Approvals</div>
+              <p class="text-xs text-[#64748B] mt-1">Multi-stage queue, SLA aging timers, policy rules, decision trail.</p>
+            </div>
+            <div class="p-4 rounded-md border border-[#E2E8F0] bg-[#F7F8FA]">
+              <div class="text-sm font-bold text-[#0A1628]">Payments</div>
+              <p class="text-xs text-[#64748B] mt-1">Ready/Hold/Scheduled buckets, NEFT/RTGS batches, dual authorization.</p>
+            </div>
+            <div class="p-4 rounded-md border border-[#E2E8F0] bg-[#F7F8FA]">
+              <div class="text-sm font-bold text-[#0A1628]">Vendors</div>
+              <p class="text-xs text-[#64748B] mt-1">Verified GSTIN/PAN, penny-drop bank accounts, spend history.</p>
+            </div>
+            <div class="p-4 rounded-md border border-[#E2E8F0] bg-[#F7F8FA]">
+              <div class="text-sm font-bold text-[#0A1628]">Reports</div>
+              <p class="text-xs text-[#64748B] mt-1">AP aging schedules, GST ITC summaries, exportable audit logs.</p>
+            </div>
+            <div class="p-4 rounded-md border border-[#E2E8F0] bg-[#F7F8FA]">
+              <div class="text-sm font-bold text-[#0A1628]">Settings</div>
+              <p class="text-xs text-[#64748B] mt-1">Approval thresholds, match tolerances, RBAC permissions.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- AI INTEGRATION, GOVERNANCE & DESIGN EXPLORATION                       -->
+    <!-- ===================================================================== -->
+    <section id="intelligence" class="py-20 sm:py-28 border-b border-[#E2E8F0]">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
+        <!-- Interactive AI Governance Explorer -->
+        <div class="space-y-6">
+          <div class="max-w-3xl">
+            <p class="font-mono text-xs uppercase tracking-wider text-[#1D4ED8] font-semibold mb-3">AI Integration &amp; Governance</p>
+            <h2 class="text-2xl sm:text-4xl font-bold tracking-tight text-[#0A1628] leading-tight mb-4">
+              Human-in-the-loop intelligence across five workflows.
+            </h2>
+            <p class="text-sm sm:text-base text-[#475569] leading-relaxed">
+              Every AI capability in PayFlow follows a strict six-step governance loop: Input → AI Processing → Recommendation → Explanation → Human Action → Audit Record. AI never silently approves invoices or authorizes payments.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap gap-2" role="tablist" aria-label="AI Capabilities">
+            <button type="button" role="tab" data-ai-tab="extraction" class="ai-tab-btn px-3.5 py-2 rounded-md text-xs font-semibold bg-[#0A1628] text-white">Invoice Data Extraction</button>
+            <button type="button" role="tab" data-ai-tab="duplicate" class="ai-tab-btn px-3.5 py-2 rounded-md text-xs font-semibold bg-white text-[#475569] border border-[#E2E8F0]">Duplicate Detection</button>
+            <button type="button" role="tab" data-ai-tab="matching" class="ai-tab-btn px-3.5 py-2 rounded-md text-xs font-semibold bg-white text-[#475569] border border-[#E2E8F0]">Three-Way Matching</button>
+            <button type="button" role="tab" data-ai-tab="exceptions" class="ai-tab-btn px-3.5 py-2 rounded-md text-xs font-semibold bg-white text-[#475569] border border-[#E2E8F0]">Exception Prioritization</button>
+            <button type="button" role="tab" data-ai-tab="approvals" class="ai-tab-btn px-3.5 py-2 rounded-md text-xs font-semibold bg-white text-[#475569] border border-[#E2E8F0]">Approval Recommendations</button>
+          </div>
+
+          <div id="ai-pipeline-display" class="surface-card rounded-lg p-6 bg-white"></div>
+        </div>
+
+        <!-- Proposed Design Exploration -->
+        <div class="space-y-6 pt-6 border-t border-[#E2E8F0]">
+          <div class="max-w-3xl">
+            <span class="inline-block font-mono text-[11px] px-2.5 py-0.5 rounded bg-[#E2E8F0]/70 text-[#475569] mb-2">Proposed Design Exploration</span>
+            <h3 class="text-xl sm:text-2xl font-bold tracking-tight text-[#0A1628] mb-2">Evaluating Key Interface Trade-Offs</h3>
+            <p class="text-sm text-[#475569]">Comparing alternative structural directions before committing to the final enterprise interface.</p>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+            <div class="surface-card rounded-lg p-5 space-y-3">
+              <div class="text-xs font-bold text-[#0A1628]">Invoice Processing Layout</div>
+              <div class="p-3 rounded bg-[#F7F8FA] border border-[#E2E8F0] text-xs">
+                <div class="flex justify-between mb-1"><span class="font-semibold text-[#475569]">Option A: Card Grid</span><span class="font-mono text-[10px] text-[#DC2626]">Rejected</span></div>
+                <p class="text-[#64748B]">Breaks vertical alignment of INR figures and due dates during high-volume scanning.</p>
+              </div>
+              <div class="p-3 rounded bg-[#EFF6FF]/60 border border-[#BFDBFE] text-xs">
+                <div class="flex justify-between mb-1"><span class="font-semibold text-[#0A1628]">Option B: Dense Table + Drawer</span><span class="font-mono text-[10px] text-[#059669]">Selected</span></div>
+                <p class="text-[#475569]">Preserves tabular alignment and enables side-panel inspection without losing queue context.</p>
+              </div>
+            </div>
+
+            <div class="surface-card rounded-lg p-5 space-y-3">
+              <div class="text-xs font-bold text-[#0A1628]">AI Confidence Visibility</div>
+              <div class="p-3 rounded bg-[#F7F8FA] border border-[#E2E8F0] text-xs">
+                <div class="flex justify-between mb-1"><span class="font-semibold text-[#475569]">Option A: Hidden Automation</span><span class="font-mono text-[10px] text-[#DC2626]">Rejected</span></div>
+                <p class="text-[#64748B]">Erodes trust when subtle OCR errors (e.g., GSTIN digit swaps) pass silently into approvals.</p>
+              </div>
+              <div class="p-3 rounded bg-[#EFF6FF]/60 border border-[#BFDBFE] text-xs">
+                <div class="flex justify-between mb-1"><span class="font-semibold text-[#0A1628]">Option B: Inline Chips + Gate</span><span class="font-mono text-[10px] text-[#059669]">Selected</span></div>
+                <p class="text-[#475569]">Shows per-field confidence % and requires human verification for uncertain fields (&lt;80%).</p>
+              </div>
+            </div>
+
+            <div class="surface-card rounded-lg p-5 space-y-3">
+              <div class="text-xs font-bold text-[#0A1628]">Exception Triage Architecture</div>
+              <div class="p-3 rounded bg-[#F7F8FA] border border-[#E2E8F0] text-xs">
+                <div class="flex justify-between mb-1"><span class="font-semibold text-[#475569]">Option A: Mixed Status Feed</span><span class="font-mono text-[10px] text-[#DC2626]">Rejected</span></div>
+                <p class="text-[#64748B]">High-value variances (+₹60,000) get buried among routine clean invoices.</p>
+              </div>
+              <div class="p-3 rounded bg-[#EFF6FF]/60 border border-[#BFDBFE] text-xs">
+                <div class="flex justify-between mb-1"><span class="font-semibold text-[#0A1628]">Option B: Dedicated Queue</span><span class="font-mono text-[10px] text-[#059669]">Selected</span></div>
+                <p class="text-[#475569]">Isolates flagged bills into a focused 3-way reconciliation view with root-cause math.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- THE PRODUCT INTERFACE (SIX INTERACTIVE ENTERPRISE SCREENS IN INR)     -->
+    <!-- ===================================================================== -->
+    <section id="product" class="py-20 sm:py-28 bg-white border-b border-[#E2E8F0]">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="max-w-3xl mb-14">
+          <p class="font-mono text-xs uppercase tracking-wider text-[#1D4ED8] font-semibold mb-3">The Product Interface</p>
+          <h2 class="text-2xl sm:text-4xl font-bold tracking-tight text-[#0A1628] leading-tight mb-4">
+            Six connected screens built on a unified INR ledger.
+          </h2>
+          <p class="text-sm sm:text-base text-[#475569] leading-relaxed">
+            Every interface below is live and interactive. Filter invoices, inspect side panels, verify low-confidence GSTIN extractions, resolve the +₹60,000 freight variance, clear approvals, or execute dual-control payment authorization.
+          </p>
+        </div>
+
+        <div class="space-y-16">
+
+          <!-- AP COMMAND CENTER -->
+          <div id="screen-command-center" class="space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+              <div>
+                <h3 class="text-xl font-bold text-[#0A1628]">AP Command Center</h3>
+                <p class="text-xs text-[#64748B]">Executive liability overview, interactive 7-day cash outflow schedule, and live audit stream.</p>
+              </div>
+              <button type="button" onclick="openLightbox('frame-command-center', 'AP Command Center')" class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-md bg-[#F7F8FA] border border-[#CBD5E1] text-[#0A1628] hover:bg-[#E2E8F0]/60 w-fit">
+                Expand Fullscreen ↗
+              </button>
+            </div>
+
+            <div id="frame-command-center" class="screen-frame rounded-lg overflow-hidden bg-white">
+              <div class="bg-[#0A1628] text-white px-4 py-2.5 flex items-center justify-between text-xs">
+                <span class="font-semibold">PayFlow · AP Command Center</span>
+                <span class="font-mono text-[11px] text-[#94A3B8]">08 Dec 2026 · 17:34 IST</span>
+              </div>
+              <div class="p-5 sm:p-6 space-y-6">
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+                  <div class="p-3.5 rounded-md border border-[#E2E8F0] bg-[#F7F8FA]">
+                    <div class="text-[11px] text-[#64748B] font-medium">Total Payables</div>
+                    <div class="text-lg font-bold font-mono tabular-nums text-[#0A1628] mt-1">₹15,45,700</div>
+                  </div>
+                  <div class="p-3.5 rounded-md border border-[#E2E8F0] bg-[#F7F8FA]">
+                    <div class="text-[11px] text-[#64748B] font-medium">Due This Week</div>
+                    <div class="text-lg font-bold font-mono tabular-nums text-[#0A1628] mt-1">₹10,95,700</div>
+                  </div>
+                  <div class="p-3.5 rounded-md border border-[#FDE68A] bg-[#FFFBEB]">
+                    <div class="text-[11px] text-[#92400E] font-medium">Pending Approvals</div>
+                    <div class="text-lg font-bold font-mono tabular-nums text-[#D97706] mt-1">1 <span class="text-xs font-sans font-normal">(₹6,20,000)</span></div>
+                  </div>
+                  <div class="p-3.5 rounded-md border border-[#FECACA] bg-[#FEF2F2]">
+                    <div class="text-[11px] text-[#991B1B] font-medium">Active Exceptions</div>
+                    <div class="text-lg font-bold font-mono tabular-nums text-[#DC2626] mt-1">1 <span class="text-xs font-sans font-normal">(₹5,10,000)</span></div>
+                  </div>
+                  <div class="p-3.5 rounded-md border border-[#FECACA] bg-white col-span-2 sm:col-span-1">
+                    <div class="text-[11px] text-[#64748B] font-medium">Overdue</div>
+                    <div class="text-lg font-bold font-mono tabular-nums text-[#DC2626] mt-1">₹48,200</div>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                  <!-- Interactive 7-Day Cash Outflow Bar Chart -->
+                  <div class="lg:col-span-7 border border-[#E2E8F0] rounded-md p-4">
+                    <div class="flex items-center justify-between mb-4">
+                      <h4 class="text-xs font-bold uppercase tracking-wider text-[#0A1628]">7-Day Cash Outflow Schedule (INR)</h4>
+                      <span id="chart-tooltip" class="font-mono text-[11px] text-[#1D4ED8] font-semibold">Hover any bar to inspect</span>
+                    </div>
+                    <div class="grid grid-cols-7 gap-2 items-end h-36 pt-4 border-b border-[#E2E8F0] pb-2">
+                      <div class="flex flex-col items-center gap-1.5 h-full justify-end group cursor-pointer" onmouseenter="updateChartTip('09 Dec: ₹48,200 (Kaveri Office — Overdue)')">
+                        <div class="w-full max-w-[34px] bg-[#FECACA] group-hover:bg-[#DC2626] rounded-t transition-colors" style="height: 16%"></div>
+                        <span class="font-mono text-[10px] text-[#64748B]">09 Dec</span>
+                      </div>
+                      <div class="flex flex-col items-center gap-1.5 h-full justify-end group cursor-pointer" onmouseenter="updateChartTip('10 Dec: ₹1,42,500 (Meridian Packaging)')">
+                        <div class="w-full max-w-[34px] bg-[#DBEAFE] group-hover:bg-[#1D4ED8] rounded-t transition-colors" style="height: 30%"></div>
+                        <span class="font-mono text-[10px] text-[#64748B]">10 Dec</span>
+                      </div>
+                      <div class="flex flex-col items-center gap-1.5 h-full justify-end group cursor-pointer" onmouseenter="updateChartTip('11 Dec: ₹0 (No scheduled bills)')">
+                        <div class="w-full max-w-[34px] bg-[#F1F5F9] rounded-t" style="height: 6%"></div>
+                        <span class="font-mono text-[10px] text-[#64748B]">11 Dec</span>
+                      </div>
+                      <div class="flex flex-col items-center gap-1.5 h-full justify-end group cursor-pointer" onmouseenter="updateChartTip('12 Dec: ₹2,85,000 (Apex Cloud — Batch #PB-2026-19)')">
+                        <div class="w-full max-w-[34px] bg-[#1D4ED8] group-hover:bg-[#0A1628] rounded-t transition-colors" style="height: 55%"></div>
+                        <span class="font-mono text-[10px] text-[#64748B]">12 Dec</span>
+                      </div>
+                      <div class="flex flex-col items-center gap-1.5 h-full justify-end group cursor-pointer" onmouseenter="updateChartTip('13 Dec: ₹0 (Weekend)')">
+                        <div class="w-full max-w-[34px] bg-[#F1F5F9] rounded-t" style="height: 6%"></div>
+                        <span class="font-mono text-[10px] text-[#64748B]">13 Dec</span>
+                      </div>
+                      <div class="flex flex-col items-center gap-1.5 h-full justify-end group cursor-pointer" onmouseenter="updateChartTip('14 Dec: ₹6,20,000 (Zenith Precision — Pending Approval)')">
+                        <div class="w-full max-w-[34px] bg-[#0A1628] group-hover:bg-[#1D4ED8] rounded-t transition-colors" style="height: 95%"></div>
+                        <span class="font-mono text-[10px] text-[#64748B]">14 Dec</span>
+                      </div>
+                      <div class="flex flex-col items-center gap-1.5 h-full justify-end group cursor-pointer" onmouseenter="updateChartTip('15 Dec: ₹5,10,000 (Bharat Industrial — On Hold)')">
+                        <div class="w-full max-w-[34px] bg-[#FDE68A] group-hover:bg-[#D97706] rounded-t transition-colors" style="height: 76%"></div>
+                        <span class="font-mono text-[10px] text-[#64748B]">15 Dec</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Live Recent Activity -->
+                  <div class="lg:col-span-5 border border-[#E2E8F0] rounded-md p-4">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-[#0A1628] mb-3">Recent Activity</h4>
+                    <ul id="recent-activity-list" class="space-y-3 text-xs">
+                      <li class="flex justify-between gap-2 pb-2.5 border-b border-[#F1F5F9]">
+                        <div><span class="font-semibold text-[#DC2626]">Exception Flagged</span> · <span class="font-mono">INV-2026-0842</span><div class="text-[11px] text-[#64748B]">+₹60,000 unapproved freight surcharge vs PO-4410</div></div>
+                        <span class="font-mono text-[10px] text-[#64748B] shrink-0">16:42</span>
+                      </li>
+                      <li class="flex justify-between gap-2 pb-2.5 border-b border-[#F1F5F9]">
+                        <div><span class="font-semibold text-[#D97706]">Stage 1 Approved</span> · <span class="font-mono">INV-2026-0839</span><div class="text-[11px] text-[#64748B]">Zenith Precision (₹6,20,000) routed to Controller</div></div>
+                        <span class="font-mono text-[10px] text-[#64748B] shrink-0">15:10</span>
+                      </li>
+                      <li class="flex justify-between gap-2">
+                        <div><span class="font-semibold text-[#059669]">Ready for Payment</span> · <span class="font-mono">INV-2026-0835</span><div class="text-[11px] text-[#64748B]">Apex Cloud (₹2,85,000) queued in Batch #PB-2026-19</div></div>
+                        <span class="font-mono text-[10px] text-[#64748B] shrink-0">11:20</span>
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- INVOICE WORKSPACE -->
+          <div id="screen-workspace" class="space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+              <div>
+                <h3 class="text-xl font-bold text-[#0A1628]">Invoice Workspace</h3>
+                <p class="text-xs text-[#64748B]">High-density tabular ledger with live search, status filtering, and dynamic slide-over detail panel.</p>
+              </div>
+              <button type="button" onclick="openLightbox('frame-workspace', 'Invoice Workspace')" class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-md bg-[#F7F8FA] border border-[#CBD5E1] text-[#0A1628] hover:bg-[#E2E8F0]/60 w-fit">
+                Expand Fullscreen ↗
+              </button>
+            </div>
+
+            <div id="frame-workspace" class="screen-frame rounded-lg overflow-hidden bg-white">
+              <div class="bg-[#0A1628] text-white px-4 py-2.5 flex items-center justify-between text-xs">
+                <span class="font-semibold">PayFlow · Invoice Workspace</span>
+                <span class="text-[11px] text-[#94A3B8]">Select any row to inspect metadata &amp; audit trail</span>
+              </div>
+
+              <div class="p-4 border-b border-[#E2E8F0] bg-[#F7F8FA] flex flex-col md:flex-row md:items-center justify-between gap-3">
+                <div class="flex flex-wrap gap-1.5">
+                  <button type="button" data-filter="all" class="inv-filter-btn px-2.5 py-1 rounded text-xs font-semibold bg-[#0A1628] text-white">All (5)</button>
+                  <button type="button" data-filter="Exception" class="inv-filter-btn px-2.5 py-1 rounded text-xs font-medium bg-white border border-[#E2E8F0] text-[#475569]">Exception</button>
+                  <button type="button" data-filter="Pending Approval" class="inv-filter-btn px-2.5 py-1 rounded text-xs font-medium bg-white border border-[#E2E8F0] text-[#475569]">Pending Approval</button>
+                  <button type="button" data-filter="Ready for Payment" class="inv-filter-btn px-2.5 py-1 rounded text-xs font-medium bg-white border border-[#E2E8F0] text-[#475569]">Ready</button>
+                  <button type="button" data-filter="Verified" class="inv-filter-btn px-2.5 py-1 rounded text-xs font-medium bg-white border border-[#E2E8F0] text-[#475569]">Verified</button>
+                  <button type="button" data-filter="Overdue" class="inv-filter-btn px-2.5 py-1 rounded text-xs font-medium bg-white border border-[#E2E8F0] text-[#475569]">Overdue</button>
+                </div>
+                <input id="invoice-search" type="text" placeholder="Search vendor, invoice #, or PO..." class="px-3 py-1.5 text-xs bg-white border border-[#CBD5E1] rounded-md w-full md:w-64 focus:outline-none focus:border-[#1D4ED8]" />
+              </div>
+
+              <div class="grid grid-cols-1 lg:grid-cols-12">
+                <div class="lg:col-span-8 overflow-x-auto custom-scroll border-b lg:border-b-0 lg:border-r border-[#E2E8F0]">
+                  <table class="w-full text-left border-collapse min-w-[600px]">
+                    <thead>
+                      <tr class="bg-[#F7F8FA] border-b border-[#E2E8F0] text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
+                        <th class="py-2.5 px-3.5">Vendor</th>
+                        <th class="py-2.5 px-3.5">Invoice #</th>
+                        <th class="py-2.5 px-3.5">PO Ref</th>
+                        <th class="py-2.5 px-3.5 text-right">Amount</th>
+                        <th class="py-2.5 px-3.5">Status</th>
+                      </tr>
+                    </thead>
+                    <tbody id="invoice-table-body" class="divide-y divide-[#E2E8F0] text-xs"></tbody>
+                  </table>
+                </div>
+                <div id="invoice-detail-panel" class="lg:col-span-4 p-5 bg-[#F7F8FA]"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- INVOICE INTELLIGENCE -->
+          <div id="screen-intelligence" class="space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+              <div>
+                <h3 class="text-xl font-bold text-[#0A1628]">Invoice Intelligence</h3>
+                <p class="text-xs text-[#64748B]">Split-view OCR document inspection with bounding-box callouts, confidence scores, and mandatory human verification.</p>
+              </div>
+              <button type="button" onclick="openLightbox('frame-intelligence', 'Invoice Intelligence')" class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-md bg-[#F7F8FA] border border-[#CBD5E1] text-[#0A1628] hover:bg-[#E2E8F0]/60 w-fit">
+                Expand Fullscreen ↗
+              </button>
+            </div>
+
+            <div id="frame-intelligence" class="screen-frame rounded-lg overflow-hidden bg-white">
+              <div class="bg-[#0A1628] text-white px-4 py-2.5 flex items-center justify-between text-xs">
+                <span class="font-semibold">PayFlow · Invoice Intelligence · <span class="font-mono text-[#93C5FD]">INV-2026-0842</span></span>
+                <span id="ocr-header-badge" class="font-mono text-[11px] text-[#FCD34D]">Low Confidence Flagged (68%)</span>
+              </div>
+
+              <div class="grid grid-cols-1 lg:grid-cols-12">
+                <!-- Left: Document Preview with Bounding Boxes -->
+                <div class="lg:col-span-6 p-5 bg-[#F1F5F9] border-b lg:border-b-0 lg:border-r border-[#E2E8F0]">
+                  <div class="bg-white border border-[#CBD5E1] rounded-md p-5 shadow-xs text-xs space-y-4">
+                    <div class="flex justify-between items-start border-b border-[#E2E8F0] pb-3">
+                      <div>
+                        <div class="font-bold text-sm text-[#0A1628]">BHARAT INDUSTRIAL LOGISTICS PVT. LTD.</div>
+                        <div class="text-[11px] text-[#64748B]">Peenya Industrial Area, Bengaluru 560058</div>
+                        <div class="font-mono text-[11px] text-[#D97706] bg-[#FFFBEB] px-1.5 py-0.5 rounded inline-block mt-1.5 border border-[#D97706]">GSTIN: 29AABCB4410K1Z5 [68%]</div>
+                      </div>
+                      <div class="text-right">
+                        <div class="font-mono font-bold text-[#0A1628]">TAX INVOICE</div>
+                        <div class="font-mono text-[11px] text-[#475569]">INV-2026-0842</div>
+                        <div class="font-mono text-[11px] text-[#64748B]">PO Ref: PO-4410</div>
+                      </div>
+                    </div>
+                    <table class="w-full text-[11px]">
+                      <thead>
+                        <tr class="border-b border-[#E2E8F0] text-[#64748B]"><th class="text-left py-1.5">Description</th><th class="text-right py-1.5">Amount</th></tr>
+                      </thead>
+                      <tbody class="divide-y divide-[#F1F5F9]">
+                        <tr><td class="py-1.5">Contracted Industrial Freight (PO-4410)</td><td class="py-1.5 text-right font-mono tabular-nums">₹3,81,356</td></tr>
+                        <tr class="bg-[#FEF2F2]"><td class="py-1.5 text-[#DC2626] font-medium">Express Freight Surcharge [Flagged]</td><td class="py-1.5 text-right font-mono tabular-nums text-[#DC2626]">₹50,847</td></tr>
+                        <tr><td class="py-1.5">IGST @ 18% (SAC 996511)</td><td class="py-1.5 text-right font-mono tabular-nums">₹77,797</td></tr>
+                      </tbody>
+                    </table>
+                    <div class="flex justify-between pt-2 border-t border-[#0A1628] font-bold text-xs">
+                      <span>Total Payable (INR)</span>
+                      <span class="font-mono tabular-nums">₹5,10,000</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Right: Extracted Fields & Verification -->
+                <div class="lg:col-span-6 p-5 space-y-4">
+                  <div class="space-y-3 text-xs">
+                    <div>
+                      <div class="flex justify-between mb-1"><label class="font-medium text-[#475569]">Vendor Name</label><span class="font-mono text-[11px] text-[#059669]">99% High</span></div>
+                      <input type="text" value="Bharat Industrial Logistics Pvt. Ltd." class="w-full px-3 py-1.5 rounded border border-[#E2E8F0] bg-[#F7F8FA] text-[#0A1628]" />
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                      <div>
+                        <div class="flex justify-between mb-1"><label class="font-medium text-[#475569]">Invoice #</label><span class="font-mono text-[11px] text-[#059669]">99% High</span></div>
+                        <input type="text" value="INV-2026-0842" class="w-full px-3 py-1.5 rounded border border-[#E2E8F0] bg-[#F7F8FA] font-mono text-[#0A1628]" />
+                      </div>
+                      <div>
+                        <div class="flex justify-between mb-1"><label class="font-medium text-[#475569]">Invoice Total</label><span class="font-mono text-[11px] text-[#059669]">99% High</span></div>
+                        <input type="text" value="₹5,10,000" class="w-full px-3 py-1.5 rounded border border-[#E2E8F0] bg-[#F7F8FA] font-mono tabular-nums text-[#0A1628]" />
+                      </div>
+                    </div>
+                    <div class="p-3 rounded-md bg-[#FFFBEB] border border-[#FDE68A]">
+                      <div class="flex justify-between mb-1"><label for="gstin-input" class="font-semibold text-[#92400E]">Vendor GSTIN (Uncertain Field)</label><span class="font-mono text-[11px] font-semibold text-[#D97706]">68% Low</span></div>
+                      <input id="gstin-input" type="text" value="29AABCB4410K1Z5" class="w-full px-3 py-1.5 rounded border border-[#D97706] bg-white font-mono text-[#0A1628] mb-2" />
+                      <p class="text-[11px] text-[#92400E]"><strong>AI Explanation:</strong> Low scan contrast on trailing character ('5' vs 'S'). Value matches registered vendor master record. Confirm before proceeding.</p>
+                    </div>
+                  </div>
+                  <div class="pt-3 border-t border-[#E2E8F0] flex flex-wrap items-center justify-between gap-3">
+                    <span id="verify-status-text" class="text-xs text-[#64748B]">Audit Log: Pending human verification</span>
+                    <button id="verify-invoice-btn" type="button" class="px-4 py-2 rounded-md bg-[#1D4ED8] text-white text-xs font-semibold hover:bg-[#1E40AF]">Verify &amp; Confirm Extraction</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- THREE-WAY MATCH & EXCEPTION MANAGEMENT -->
+          <div id="screen-three-way" class="space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+              <div>
+                <h3 class="text-xl font-bold text-[#0A1628]">Three-Way Match &amp; Exception Management</h3>
+                <p class="text-xs text-[#64748B]">Side-by-side reconciliation of PO-4410, GRN-2026-118, and INV-2026-0842 with root-cause explanation.</p>
+              </div>
+              <button type="button" onclick="openLightbox('frame-three-way', 'Three-Way Match & Exception Management')" class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-md bg-[#F7F8FA] border border-[#CBD5E1] text-[#0A1628] hover:bg-[#E2E8F0]/60 w-fit">
+                Expand Fullscreen ↗
+              </button>
+            </div>
+
+            <div id="frame-three-way" class="screen-frame rounded-lg overflow-hidden bg-white">
+              <div class="bg-[#0A1628] text-white px-4 py-2.5 flex items-center justify-between text-xs">
+                <span class="font-semibold">PayFlow · Exception #EX-204 · Bharat Industrial Logistics Pvt. Ltd.</span>
+                <span class="font-mono text-[11px] px-2 py-0.5 rounded bg-[#DC2626] text-white">Variance: +₹60,000</span>
+              </div>
+
+              <div class="p-5 sm:p-6 space-y-5">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <div class="p-4 rounded-md border border-[#E2E8F0] bg-[#F7F8FA]">
+                    <div class="font-mono text-[11px] text-[#64748B]">PURCHASE ORDER</div>
+                    <div class="text-sm font-bold text-[#0A1628] font-mono mt-0.5">PO-4410</div>
+                    <div class="text-xl font-bold font-mono tabular-nums text-[#0A1628] mt-2">₹4,50,000</div>
+                    <div class="text-[11px] text-[#64748B] mt-1">Approved contracted freight (incl. GST)</div>
+                  </div>
+                  <div class="p-4 rounded-md border border-[#E2E8F0] bg-[#F7F8FA]">
+                    <div class="font-mono text-[11px] text-[#64748B]">GOODS RECEIPT NOTE</div>
+                    <div class="text-sm font-bold text-[#0A1628] font-mono mt-0.5">GRN-2026-118</div>
+                    <div class="text-xl font-bold font-mono tabular-nums text-[#059669] mt-2">₹4,50,000</div>
+                    <div class="text-[11px] text-[#059669] mt-1">100% quantity received · Matches PO</div>
+                  </div>
+                  <div class="p-4 rounded-md border-2 border-[#FECACA] bg-[#FEF2F2]">
+                    <div class="font-mono text-[11px] text-[#991B1B]">VENDOR INVOICE</div>
+                    <div class="text-sm font-bold text-[#0A1628] font-mono mt-0.5">INV-2026-0842</div>
+                    <div class="text-xl font-bold font-mono tabular-nums text-[#DC2626] mt-2">₹5,10,000</div>
+                    <div class="text-[11px] text-[#DC2626] font-semibold mt-1">+₹60,000 Unapproved Freight Surcharge</div>
+                  </div>
+                </div>
+
+                <div class="p-4 rounded-md bg-[#EFF6FF] border border-[#BFDBFE] text-xs text-[#1E3A8A] leading-relaxed">
+                  <strong class="block mb-1 text-[#0A1628]">AI Root-Cause Explanation</strong>
+                  PO-4410 and GRN-2026-118 align at <strong>₹4,50,000</strong>. Vendor invoice INV-2026-0842 adds an uncontracted <strong>Express Freight Surcharge (+₹60,000 incl. GST)</strong>, exceeding the 2% company tolerance threshold. Recommended action: Hold payment and request a revised invoice or credit note.
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[#E2E8F0]">
+                  <div id="exception-feedback" class="text-xs font-medium text-[#64748B]">Audit Trail: Automatically held from approval queue</div>
+                  <div class="flex flex-wrap gap-2">
+                    <button type="button" onclick="handleExceptionAction('Invoice placed on formal Payment Hold (Audit logged).')" class="px-3.5 py-2 rounded-md bg-[#FFFBEB] border border-[#FDE68A] text-[#D97706] text-xs font-semibold hover:bg-[#FEF3C7]">Hold Invoice</button>
+                    <button type="button" onclick="handleExceptionAction('Clarification request dispatched to Bharat Industrial Logistics (Audit logged).')" class="px-3.5 py-2 rounded-md bg-[#0A1628] text-white text-xs font-semibold hover:bg-[#1E293B]">Request Vendor Clarification</button>
+                    <button type="button" onclick="handleExceptionAction('Resolved variance with controller note (Audit logged).')" class="px-3.5 py-2 rounded-md bg-white border border-[#CBD5E1] text-[#475569] text-xs font-semibold hover:bg-[#F7F8FA]">Resolve with Note</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- APPROVAL CENTER -->
+          <div id="screen-approval" class="space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+              <div>
+                <h3 class="text-xl font-bold text-[#0A1628]">Approval Center</h3>
+                <p class="text-xs text-[#64748B]">Multi-stage approval queue with SLA pending timers, policy rule citations, and live decision controls.</p>
+              </div>
+              <button type="button" onclick="openLightbox('frame-approval', 'Approval Center')" class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-md bg-[#F7F8FA] border border-[#CBD5E1] text-[#0A1628] hover:bg-[#E2E8F0]/60 w-fit">
+                Expand Fullscreen ↗
+              </button>
+            </div>
+
+            <div id="frame-approval" class="screen-frame rounded-lg overflow-hidden bg-white">
+              <div class="bg-[#0A1628] text-white px-4 py-2.5 flex items-center justify-between text-xs">
+                <span class="font-semibold">PayFlow · Approval Center</span>
+                <span class="font-mono text-[11px] text-[#94A3B8]">Policy Rule #R-04: Invoices &gt; ₹5,00,000 require 2-stage sign-off</span>
+              </div>
+
+              <div class="p-5 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <div class="lg:col-span-7">
+                  <div class="p-4 rounded-md border-2 border-[#1D4ED8] bg-[#EFF6FF]/30">
+                    <div class="flex items-start justify-between gap-2 mb-2">
+                      <div>
+                        <div class="text-sm font-bold text-[#0A1628]">Zenith Precision Components</div>
+                        <div class="font-mono text-xs text-[#475569]">INV-2026-0839 · PO-4402 · Due 14 Dec 2026</div>
+                      </div>
+                      <div class="text-right">
+                        <div class="font-mono tabular-nums font-bold text-sm text-[#0A1628]">₹6,20,000</div>
+                        <span id="approval-stage-badge" class="inline-block text-[10px] font-medium px-2 py-0.5 rounded bg-[#FFFBEB] text-[#D97706]">Stage 2/2 · Pending 14h</span>
+                      </div>
+                    </div>
+                    <div class="text-xs text-[#475569] mb-3">
+                      <strong>Assigned Approver:</strong> Financial Controller · 3-Way Match Verified (99%).
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                      <button type="button" onclick="handleApprovalAction('Approved', 'Approved INV-2026-0839 (₹6,20,000) — moved to Payment Control Center.')" class="px-3 py-1.5 rounded bg-[#059669] text-white text-xs font-semibold hover:bg-[#047857]">Approve</button>
+                      <button type="button" onclick="handleApprovalAction('Changes Requested', 'Changes requested on INV-2026-0839 — returned to AP Specialist.')" class="px-3 py-1.5 rounded bg-white border border-[#CBD5E1] text-[#0A1628] text-xs font-semibold hover:bg-[#F7F8FA]">Request Changes</button>
+                      <button type="button" onclick="handleApprovalAction('Reassigned', 'Reassigned INV-2026-0839 to Backup Controller.')" class="px-3 py-1.5 rounded bg-white border border-[#CBD5E1] text-[#475569] text-xs font-semibold hover:bg-[#F7F8FA]">Reassign</button>
+                      <button type="button" onclick="handleApprovalAction('Rejected', 'Rejected INV-2026-0839 — mandatory reason logged.')" class="px-3 py-1.5 rounded bg-[#FEF2F2] text-[#DC2626] text-xs font-semibold hover:bg-[#FEE2E2]">Reject</button>
+                    </div>
+                    <div id="approval-feedback" class="mt-3 text-xs font-semibold text-[#1D4ED8] hidden"></div>
+                  </div>
+                </div>
+
+                <div class="lg:col-span-5 border border-[#E2E8F0] rounded-md p-4 bg-[#F7F8FA]">
+                  <h4 class="text-xs font-bold uppercase tracking-wider text-[#0A1628] mb-3">Approval History · INV-2026-0839</h4>
+                  <ol class="space-y-3 text-xs border-l-2 border-[#CBD5E1] pl-3.5">
+                    <li><div class="font-semibold text-[#0A1628]">Stage 2: Financial Controller</div><div id="approval-history-status" class="text-[#D97706]">Pending · 14 hrs elapsed</div></li>
+                    <li><div class="font-semibold text-[#0A1628]">Stage 1: Finance Manager</div><div class="text-[#059669]">Approved · 07 Dec, 15:10 IST</div></li>
+                    <li><div class="font-semibold text-[#0A1628]">AI Routing Recommendation</div><div class="text-[#64748B]">Matched Policy Rule #R-04 (&gt;₹5L)</div></li>
+                  </ol>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- PAYMENT CONTROL CENTER -->
+          <div id="screen-payment" class="space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+              <div>
+                <h3 class="text-xl font-bold text-[#0A1628]">Payment Control Center</h3>
+                <p class="text-xs text-[#64748B]">Grouped disbursement buckets, penny-drop beneficiary verification, and human dual-control batch authorization.</p>
+              </div>
+              <button type="button" onclick="openLightbox('frame-payment', 'Payment Control Center')" class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-md bg-[#F7F8FA] border border-[#CBD5E1] text-[#0A1628] hover:bg-[#E2E8F0]/60 w-fit">
+                Expand Fullscreen ↗
+              </button>
+            </div>
+
+            <div id="frame-payment" class="screen-frame rounded-lg overflow-hidden bg-white">
+              <div class="bg-[#0A1628] text-white px-4 py-2.5 flex items-center justify-between text-xs">
+                <span class="font-semibold">PayFlow · Payment Control Center</span>
+                <span class="font-mono text-[11px] text-[#86EFAC]">Human Dual-Authorization Enforced</span>
+              </div>
+
+              <div class="p-5 sm:p-6 space-y-5">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <div class="p-4 rounded-md border border-[#BBF7D0] bg-[#ECFDF5]">
+                    <div class="text-xs font-semibold text-[#059669]">Ready for Payment</div>
+                    <div class="text-lg font-bold font-mono tabular-nums text-[#0A1628] mt-1">₹4,27,500</div>
+                    <div class="text-[11px] text-[#059669]">Apex Cloud (₹2,85,000) + Meridian (₹1,42,500)</div>
+                  </div>
+                  <div class="p-4 rounded-md border border-[#E2E8F0] bg-[#F7F8FA]">
+                    <div class="text-xs font-semibold text-[#0A1628]">Scheduled Batch #PB-2026-19</div>
+                    <div class="text-lg font-bold font-mono tabular-nums text-[#0A1628] mt-1">₹4,27,500</div>
+                    <div class="text-[11px] text-[#64748B]">2 verified bills · RTGS · 10 Dec 2026</div>
+                  </div>
+                  <div class="p-4 rounded-md border border-[#FECACA] bg-[#FEF2F2]">
+                    <div class="text-xs font-semibold text-[#DC2626]">On Hold (Blocked)</div>
+                    <div class="text-lg font-bold font-mono tabular-nums text-[#DC2626] mt-1">₹5,10,000</div>
+                    <div class="text-[11px] text-[#991B1B]">Bharat Industrial (+₹60,000 variance)</div>
+                  </div>
+                </div>
+
+                <div class="border border-[#E2E8F0] rounded-md p-4 grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+                  <div class="md:col-span-5 text-xs space-y-1">
+                    <div class="font-mono text-[10px] uppercase text-[#64748B]">Beneficiary Bank Verification</div>
+                    <div class="font-bold text-[#0A1628]">Apex Cloud Infrastructure</div>
+                    <div class="font-mono text-[#475569]">A/C: XXXX XXXX 4821 · IFSC: HDFC0000240</div>
+                    <div class="text-[#059669] font-medium">✓ Penny-drop Verified · Matches vendor master</div>
+                  </div>
+                  <div class="md:col-span-4 text-xs space-y-1">
+                    <div class="font-mono text-[10px] uppercase text-[#64748B]">Final Verification Checklist</div>
+                    <div class="text-[#0A1628]">✓ Dual Control: AP Prep + Controller Release</div>
+                    <div id="batch-auth-status" class="text-[#64748B]">Status: Awaiting Controller Sign-off</div>
+                  </div>
+                  <div class="md:col-span-3 flex md:justify-end">
+                    <button type="button" onclick="openAuthModal()" class="px-4 py-2 rounded-md bg-[#0A1628] text-white text-xs font-semibold hover:bg-[#1E293B]">
+                      Authorize Payment Batch
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- INTERACTION STATES, DESIGN SYSTEM & DECISIONS                         -->
+    <!-- ===================================================================== -->
+    <section id="system" class="py-20 sm:py-28 border-b border-[#E2E8F0]">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-20">
+
+        <!-- 14 Filterable Interaction States & Edge Cases -->
+        <div class="space-y-6">
+          <div class="max-w-3xl">
+            <p class="font-mono text-xs uppercase tracking-wider text-[#1D4ED8] font-semibold mb-3">Interaction States &amp; Edge Cases</p>
+            <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-[#0A1628] mb-3">Designing for operational friction, not just happy paths.</h2>
+            <p class="text-sm text-[#475569]">Fourteen enterprise states with actionable microcopy covering intake failures, duplicates, SLA alerts, and dual-control confirmations.</p>
+          </div>
+
+          <div class="flex flex-wrap gap-2">
+            <button type="button" data-edge="all" class="edge-filter-btn px-3 py-1.5 rounded-md text-xs font-semibold bg-[#0A1628] text-white">All 14 States</button>
+            <button type="button" data-edge="intake" class="edge-filter-btn px-3 py-1.5 rounded-md text-xs font-medium bg-white border border-[#E2E8F0] text-[#475569]">Intake &amp; AI</button>
+            <button type="button" data-edge="exceptions" class="edge-filter-btn px-3 py-1.5 rounded-md text-xs font-medium bg-white border border-[#E2E8F0] text-[#475569]">Exceptions</button>
+            <button type="button" data-edge="governance" class="edge-filter-btn px-3 py-1.5 rounded-md text-xs font-medium bg-white border border-[#E2E8F0] text-[#475569]">Approvals &amp; Payments</button>
+            <button type="button" data-edge="system" class="edge-filter-btn px-3 py-1.5 rounded-md text-xs font-medium bg-white border border-[#E2E8F0] text-[#475569]">System</button>
+          </div>
+
+          <div id="edge-cases-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </div>
+
+        <!-- Design System Foundation -->
+        <div class="space-y-6 pt-10 border-t border-[#E2E8F0]">
+          <div class="max-w-3xl">
+            <p class="font-mono text-xs uppercase tracking-wider text-[#1D4ED8] font-semibold mb-3">Design System Foundation</p>
+            <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-[#0A1628] mb-3">Restrained tokens built for financial legibility.</h2>
+            <p class="text-sm text-[#475569]">Click any swatch below to copy its hex token.</p>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-6 surface-card rounded-lg p-6">
+              <h3 class="text-sm font-bold text-[#0A1628] mb-4">Color Palette</h3>
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
+                <button type="button" onclick="copyHex('#0A1628')" class="text-left p-2 rounded-md border border-[#E2E8F0] hover:border-[#0A1628]">
+                  <div class="h-10 rounded bg-[#0A1628] mb-2"></div><div class="font-semibold text-[#0A1628]">Deep Navy</div><div class="font-mono text-[11px] text-[#64748B]">#0A1628</div>
+                </button>
+                <button type="button" onclick="copyHex('#1D4ED8')" class="text-left p-2 rounded-md border border-[#E2E8F0] hover:border-[#1D4ED8]">
+                  <div class="h-10 rounded bg-[#1D4ED8] mb-2"></div><div class="font-semibold text-[#0A1628]">Restrained Blue</div><div class="font-mono text-[11px] text-[#64748B]">#1D4ED8</div>
+                </button>
+                <button type="button" onclick="copyHex('#F7F8FA')" class="text-left p-2 rounded-md border border-[#E2E8F0] hover:border-[#94A3B8]">
+                  <div class="h-10 rounded bg-[#F7F8FA] border border-[#E2E8F0] mb-2"></div><div class="font-semibold text-[#0A1628]">Off-White</div><div class="font-mono text-[11px] text-[#64748B]">#F7F8FA</div>
+                </button>
+                <button type="button" onclick="copyHex('#059669')" class="text-left p-2 rounded-md border border-[#E2E8F0] hover:border-[#059669]">
+                  <div class="h-10 rounded bg-[#059669] mb-2"></div><div class="font-semibold text-[#0A1628]">Emerald</div><div class="font-mono text-[11px] text-[#64748B]">#059669</div>
+                </button>
+                <button type="button" onclick="copyHex('#D97706')" class="text-left p-2 rounded-md border border-[#E2E8F0] hover:border-[#D97706]">
+                  <div class="h-10 rounded bg-[#D97706] mb-2"></div><div class="font-semibold text-[#0A1628]">Amber</div><div class="font-mono text-[11px] text-[#64748B]">#D97706</div>
+                </button>
+                <button type="button" onclick="copyHex('#DC2626')" class="text-left p-2 rounded-md border border-[#E2E8F0] hover:border-[#DC2626]">
+                  <div class="h-10 rounded bg-[#DC2626] mb-2"></div><div class="font-semibold text-[#0A1628]">Crimson</div><div class="font-mono text-[11px] text-[#64748B]">#DC2626</div>
+                </button>
+              </div>
+            </div>
+
+            <div class="lg:col-span-6 surface-card rounded-lg p-6 space-y-5">
+              <div>
+                <h3 class="text-sm font-bold text-[#0A1628] mb-3">Typography &amp; Tabular Numerals</h3>
+                <div class="space-y-2 border-b border-[#E2E8F0] pb-4 text-xs">
+                  <div class="flex justify-between items-baseline"><span class="text-lg font-bold text-[#0A1628]">Inter Bold · Headings</span><span class="font-mono text-[#64748B]">-0.02em</span></div>
+                  <div class="flex justify-between items-baseline"><span class="text-sm text-[#475569]">Inter Regular · Enterprise UI</span><span class="font-mono text-[#64748B]">14px / 1.5</span></div>
+                  <div class="flex justify-between items-baseline"><span class="font-mono tabular-nums text-base font-semibold text-[#0A1628]">₹15,45,700.00</span><span class="font-mono text-[#1D4ED8]">JetBrains Mono</span></div>
+                </div>
+              </div>
+              <div>
+                <h4 class="text-xs font-bold uppercase tracking-wider text-[#64748B] mb-2.5">AI Confidence Standards &amp; Specimens</h4>
+                <div class="flex flex-wrap gap-2 text-[11px] font-mono mb-3">
+                  <span class="px-2 py-0.5 rounded bg-[#ECFDF5] text-[#059669]">High ≥95%</span>
+                  <span class="px-2 py-0.5 rounded bg-[#FFFBEB] text-[#D97706]">Medium 80–94%</span>
+                  <span class="px-2 py-0.5 rounded bg-[#FEF2F2] text-[#DC2626]">Low &lt;80% (Human Gate)</span>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                  <span class="px-3 py-1.5 rounded bg-[#0A1628] text-white text-xs font-semibold">Primary Action</span>
+                  <span class="px-3 py-1.5 rounded bg-white border border-[#CBD5E1] text-[#0A1628] text-xs font-semibold">Secondary</span>
+                  <span class="px-3 py-1.5 rounded bg-[#FEF2F2] text-[#DC2626] text-xs font-semibold">Destructive</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Key Design Decisions & Trade-Offs -->
+        <div class="space-y-6 pt-10 border-t border-[#E2E8F0]">
+          <div class="max-w-3xl">
+            <p class="font-mono text-xs uppercase tracking-wider text-[#1D4ED8] font-semibold mb-3">Key Design Decisions &amp; Trade-Offs</p>
+            <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-[#0A1628]">Reasoning behind the architecture.</h2>
+          </div>
+
+          <div class="space-y-4">
+            <div class="surface-card rounded-lg p-5 grid grid-cols-1 md:grid-cols-12 gap-4 text-xs">
+              <div class="md:col-span-4 font-bold text-[#0A1628] text-sm">Dense Table vs. Card Grid</div>
+              <div class="md:col-span-8 space-y-1 text-[#475569]">
+                <div><strong class="text-[#0A1628]">Decision:</strong> Dense tabular-numeral ledger paired with a slide-over detail panel.</div>
+                <div><strong class="text-[#0A1628]">Trade-off:</strong> Higher visual density on mobile (mitigated via horizontal scroll).</div>
+                <div><strong class="text-[#0A1628]">Rationale:</strong> Finance operators compare INR amounts and due dates vertically across dozens of invoices.</div>
+              </div>
+            </div>
+            <div class="surface-card rounded-lg p-5 grid grid-cols-1 md:grid-cols-12 gap-4 text-xs">
+              <div class="md:col-span-4 font-bold text-[#0A1628] text-sm">Mandatory Verification for Low-Confidence Fields</div>
+              <div class="md:col-span-8 space-y-1 text-[#475569]">
+                <div><strong class="text-[#0A1628]">Decision:</strong> Gate fields below 80% OCR confidence behind explicit human confirmation.</div>
+                <div><strong class="text-[#0A1628]">Trade-off:</strong> Adds one deliberate click for smudged or scanned PDFs.</div>
+                <div><strong class="text-[#0A1628]">Rationale:</strong> Prevents silent GSTIN or tax errors that cause statutory Input Tax Credit rejections.</div>
+              </div>
+            </div>
+            <div class="surface-card rounded-lg p-5 grid grid-cols-1 md:grid-cols-12 gap-4 text-xs">
+              <div class="md:col-span-4 font-bold text-[#0A1628] text-sm">Dedicated Exception Queue</div>
+              <div class="md:col-span-8 space-y-1 text-[#475569]">
+                <div><strong class="text-[#0A1628]">Decision:</strong> Separate flagged variances and duplicates from standard invoice processing.</div>
+                <div><strong class="text-[#0A1628]">Trade-off:</strong> Introduces an additional navigation destination.</div>
+                <div><strong class="text-[#0A1628]">Rationale:</strong> Ensures high-risk variances (+₹60,000 surcharge) are never buried in routine queues.</div>
+              </div>
+            </div>
+            <div class="surface-card rounded-lg p-5 grid grid-cols-1 md:grid-cols-12 gap-4 text-xs">
+              <div class="md:col-span-4 font-bold text-[#0A1628] text-sm">Human Dual-Control Payment Authorization</div>
+              <div class="md:col-span-8 space-y-1 text-[#475569]">
+                <div><strong class="text-[#0A1628]">Decision:</strong> Zero autonomous AI payouts; enforce dual-control batch authorization modal.</div>
+                <div><strong class="text-[#0A1628]">Trade-off:</strong> Cannot claim "100% hands-free autonomous payments."</div>
+                <div><strong class="text-[#0A1628]">Rationale:</strong> Aligns with enterprise internal controls and Financial Controller accountability.</div>
+              </div>
+            </div>
+            <div class="surface-card rounded-lg p-5 grid grid-cols-1 md:grid-cols-12 gap-4 text-xs">
+              <div class="md:col-span-4 font-bold text-[#0A1628] text-sm">In-Context Audit Trail</div>
+              <div class="md:col-span-8 space-y-1 text-[#475569]">
+                <div><strong class="text-[#0A1628]">Decision:</strong> Embed timestamped audit trails directly inside invoice, approval, and payment views.</div>
+                <div><strong class="text-[#0A1628]">Trade-off:</strong> Slightly taller detail panels.</div>
+                <div><strong class="text-[#0A1628]">Rationale:</strong> Eliminates context-switching during variance investigations and statutory audits.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- PROPOSED VALIDATION METRICS & REFLECTION                              -->
+    <!-- ===================================================================== -->
+    <section id="reflection" class="py-20 sm:py-28 bg-white">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-14">
+        <div class="max-w-3xl">
+          <span class="inline-block font-mono text-[11px] px-2.5 py-0.5 rounded bg-[#FFFBEB] text-[#D97706] mb-3">Proposed Validation Framework (Conceptual — Not Measured Data)</span>
+          <h2 class="text-2xl sm:text-4xl font-bold tracking-tight text-[#0A1628] leading-tight mb-4">How PayFlow would be evaluated post-launch.</h2>
+          <p class="text-sm sm:text-base text-[#475569] leading-relaxed">
+            Because this is a conceptual project, no performance claims are made. If piloted with Indian mid-market finance teams, these seven metrics would validate whether the product improves speed without weakening controls.
+          </p>
+        </div>
+
+        <div class="surface-card rounded-lg overflow-hidden bg-white">
+          <div class="overflow-x-auto custom-scroll">
+            <table class="w-full text-left border-collapse min-w-[600px]">
+              <thead>
+                <tr class="bg-[#F7F8FA] border-b border-[#E2E8F0] text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
+                  <th class="py-3 px-5">Evaluation Metric</th>
+                  <th class="py-3 px-5">What It Measures &amp; Validates</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-[#E2E8F0] text-xs">
+                <tr><td class="py-3 px-5 font-semibold text-[#0A1628]">Invoice Processing Time</td><td class="py-3 px-5 text-[#475569]">Measures intake-to-approval cycle time reduction from AI extraction and 3-way matching.</td></tr>
+                <tr><td class="py-3 px-5 font-semibold text-[#0A1628]">Manual Correction Rate</td><td class="py-3 px-5 text-[#475569]">Evaluates OCR extraction accuracy and whether the 80% confidence gate flags the right fields.</td></tr>
+                <tr><td class="py-3 px-5 font-semibold text-[#0A1628]">Duplicate Precision</td><td class="py-3 px-5 text-[#475569]">Validates duplicate catch rate while ensuring false positives do not cause alert fatigue.</td></tr>
+                <tr><td class="py-3 px-5 font-semibold text-[#0A1628]">Exception Resolution Time</td><td class="py-3 px-5 text-[#475569]">Assesses whether the dedicated 3-way match variance workspace accelerates resolution.</td></tr>
+                <tr><td class="py-3 px-5 font-semibold text-[#0A1628]">Approval Turnaround</td><td class="py-3 px-5 text-[#475569]">Tracks if SLA aging indicators and policy citations reduce sign-off bottlenecks.</td></tr>
+                <tr><td class="py-3 px-5 font-semibold text-[#0A1628]">Payment Error Rate</td><td class="py-3 px-5 text-[#475569]">Verifies that penny-drop checks, holds, and dual-control gates prevent erroneous payouts.</td></tr>
+                <tr><td class="py-3 px-5 font-semibold text-[#0A1628]">AI Override Rate</td><td class="py-3 px-5 text-[#475569]">Reveals how often humans disagree with AI routing or variance suggestions, guiding calibration.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Personal Reflection -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="surface-card rounded-lg p-6">
+            <h3 class="text-sm font-bold text-[#0A1628] mb-2">Designing AI for High-Trust Financial Workflows</h3>
+            <p class="text-xs text-[#475569] leading-relaxed">
+              The central design challenge in B2B fintech AI is restraint. Finance teams do not want autonomous black boxes moving company cash; they want transparent assistance that eliminates tedious data entry, surfaces exact rupee variances, and leaves every high-stakes decision clearly in human hands.
+            </p>
+          </div>
+          <div class="surface-card rounded-lg p-6">
+            <h3 class="text-sm font-bold text-[#0A1628] mb-2">Next-Iteration Opportunities</h3>
+            <p class="text-xs text-[#475569] leading-relaxed">
+              Usability testing with AP specialists and controllers is needed to validate bulk approval flows and confidence thresholds. Future iterations would explore bidirectional ERP sync (Tally, Zoho Books, SAP), automated TDS/GST compliance checks, and a vendor self-service dispute portal.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Closing Footer -->
+  <footer class="bg-[#0A1628] text-white py-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+      <div>
+        <div class="text-base font-bold tracking-tight mb-1">PayFlow — Conceptual B2B FinTech Case Study</div>
+        <p class="text-xs text-[#94A3B8]">Designed and built with HTML5, CSS3, and Vanilla JavaScript.</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-3">
+        <a href="https://lekhamerdesign.netlify.app/" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-md bg-white text-[#0A1628] text-xs font-semibold hover:bg-[#F1F5F9] transition-colors">
+          Back to Portfolio ↗
+        </a>
+        <a href="#overview" class="px-4 py-2 rounded-md bg-white/10 border border-white/20 text-white text-xs font-semibold hover:bg-white/15 transition-colors">
+          Back to Top ↑
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Fullscreen Lightbox Modal -->
+  <div id="lightbox-modal" class="fixed inset-0 z-50 hidden bg-[#0A1628]/80 p-4 sm:p-8 flex items-center justify-center" role="dialog" aria-modal="true" aria-labelledby="lightbox-title">
+    <div class="bg-white rounded-lg max-w-6xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl border border-[#CBD5E1]">
+      <div class="px-5 py-3.5 bg-[#0A1628] text-white flex items-center justify-between">
+        <h3 id="lightbox-title" class="text-sm font-semibold">Inspect Screen</h3>
+        <button id="lightbox-close" type="button" class="px-2.5 py-1 rounded bg-white/10 hover:bg-white/20 text-xs font-semibold">Close (Esc)</button>
+      </div>
+      <div id="lightbox-body" class="p-4 sm:p-6 overflow-y-auto custom-scroll bg-[#F7F8FA]"></div>
+    </div>
+  </div>
+
+  <!-- Human Dual-Control Authorization Modal -->
+  <div id="auth-modal" class="fixed inset-0 z-50 hidden bg-[#0A1628]/75 p-4 flex items-center justify-center" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+    <div class="bg-white rounded-lg max-w-md w-full p-6 shadow-2xl border border-[#CBD5E1] space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="auth-modal-title" class="text-sm font-bold text-[#0A1628]">Human Dual-Control Authorization</h3>
+        <button type="button" onclick="closeAuthModal()" class="text-xs text-[#64748B] hover:text-[#0A1628]">✕</button>
+      </div>
+      <p class="text-xs text-[#475569] leading-relaxed">
+        Authorize <strong>Batch #PB-2026-19</strong> (<span class="font-mono font-semibold text-[#0A1628]">₹4,27,500</span>) for RTGS disbursement to penny-drop verified beneficiary accounts. AI cannot execute this step.
+      </p>
+      <div class="p-3 rounded-md bg-[#F7F8FA] border border-[#E2E8F0] text-xs space-y-1 font-mono">
+        <div>Apex Cloud Infrastructure · ₹2,85,000</div>
+        <div>Meridian Packaging Solutions · ₹1,42,500</div>
+      </div>
+      <label class="flex items-start gap-2.5 text-xs text-[#1E293B] cursor-pointer">
+        <input id="auth-confirm-check" type="checkbox" class="mt-0.5 rounded border-[#CBD5E1]" />
+        <span>I confirm beneficiary bank details and authorize release as Financial Controller.</span>
+      </label>
+      <div id="auth-error-msg" class="text-[11px] text-[#DC2626] hidden">Please check the confirmation box to proceed.</div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeAuthModal()" class="px-3.5 py-2 rounded-md border border-[#CBD5E1] text-xs font-semibold text-[#475569]">Cancel</button>
+        <button type="button" onclick="confirmBatchAuth()" class="px-4 py-2 rounded-md bg-[#059669] text-white text-xs font-semibold hover:bg-[#047857]">Confirm &amp; Release Batch</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-[#0A1628] text-white text-xs font-medium px-4 py-3 rounded-md shadow-lg border border-white/10 max-w-sm"></div>
+
+  <!-- Vanilla JavaScript -->
+  <script>
+    // Scroll-Spy & Reading Progress Bar
+    const progressBar = document.getElementById('reading-progress');
+    const navLinks = document.querySelectorAll('.nav-link');
+    const sections = document.querySelectorAll('main section[id]');
+
+    window.addEventListener('scroll', () => {
+      const scrollTop = window.scrollY;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      progressBar.style.width = `${docHeight > 0 ? (scrollTop / docHeight) * 100 : 0}%`;
+
+      let currentId = '';
+      sections.forEach(sec => {
+        if (scrollTop >= sec.offsetTop - 130) currentId = sec.getAttribute('id');
+      });
+      navLinks.forEach(link => {
+        link.classList.toggle('active', link.getAttribute('href') === `#${currentId}`);
+      });
+    });
+
+    // Mobile Navigation Drawer
+    const mobileBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    mobileBtn.addEventListener('click', () => {
+      const hidden = mobileMenu.classList.toggle('hidden');
+      mobileBtn.setAttribute('aria-expanded', String(!hidden));
+    });
+    document.querySelectorAll('.mobile-nav-link').forEach(link => {
+      link.addEventListener('click', () => {
+        mobileMenu.classList.add('hidden');
+        mobileBtn.setAttribute('aria-expanded', 'false');
+      });
+    });
+
+    // Toast & Clipboard Helper
+    let toastTimer;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.add('hidden'), 3200);
+    }
+
+    function copyHex(hex) {
+      const ta = document.createElement('textarea');
+      ta.value = hex;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      showToast(`Copied ${hex} to clipboard.`);
+    }
+
+    // AI Integration & Governance Tabs
+    const aiData = {
+      extraction: {
+        title: 'Invoice Data Extraction',
+        preview: 'GSTIN: 29AABCB4410K1Z5 · 68% Low Confidence (Human Gate)',
+        steps: [
+          ['Input', 'Uploaded PDF / scanned GST tax invoice'],
+          ['AI Processing', 'OCR extracts vendor, GSTIN, invoice #, dates, tax & line items'],
+          ['Recommendation', 'Pre-fills ledger fields with per-field confidence badges'],
+          ['Explanation', 'Flags fields <80% confidence with bounding-box scan reference'],
+          ['Human Action', 'AP Specialist verifies/edits uncertain field and confirms'],
+          ['Audit Record', 'Original PDF, extracted data, and human edits timestamped']
+        ]
+      },
+      duplicate: {
+        title: 'Duplicate Detection',
+        preview: 'Alert: Potential duplicate of INV-2026-0828 (Kaveri Office · ₹48,200)',
+        steps: [
+          ['Input', 'Ingested invoice metadata & vendor master ID'],
+          ['AI Processing', 'Matches vendor, amount, invoice #, and date proximity'],
+          ['Recommendation', 'Pauses routing and flags potential duplicate warning'],
+          ['Explanation', 'Displays side-by-side matching attributes and date delta'],
+          ['Human Action', 'AP Specialist inspects and either rejects duplicate or dismisses'],
+          ['Audit Record', 'Duplicate resolution decision and rationale logged']
+        ]
+      },
+      matching: {
+        title: 'Three-Way Matching',
+        preview: 'PO-4410 (₹4,50,000) vs GRN-2026-118 (₹4,50,000) vs INV-2026-0842 (₹5,10,000)',
+        steps: [
+          ['Input', 'Invoice, Purchase Order (PO-4410), and Goods Receipt (GRN-2026-118)'],
+          ['AI Processing', 'Compares quantities, unit rates, and surcharges across all 3 docs'],
+          ['Recommendation', 'Routes invoice to Exception Queue due to +₹60,000 variance'],
+          ['Explanation', 'Identifies uncontracted Freight Surcharge exceeding 2% tolerance'],
+          ['Human Action', 'AP Specialist places hold, requests credit note, or resolves'],
+          ['Audit Record', 'Variance math, vendor query, and hold status archived']
+        ]
+      },
+      exceptions: {
+        title: 'Exception Prioritization',
+        preview: 'Priority: INV-2026-0842 (+₹60,000 Variance · High Financial Exposure)',
+        steps: [
+          ['Input', 'All flagged invoices across active AP ledger'],
+          ['AI Processing', 'Scores urgency by INR exposure, due date, and policy breach'],
+          ['Recommendation', 'Ranks high-value variances and overdue holds at top'],
+          ['Explanation', 'Tags exact risk drivers (amount delta + days to due date)'],
+          ['Human Action', 'Finance team triages top-priority exceptions first'],
+          ['Audit Record', 'Triage ownership and resolution timestamps logged']
+        ]
+      },
+      approvals: {
+        title: 'Approval Recommendations',
+        preview: 'Suggested Route: Stage 1 Finance Manager → Stage 2 Controller (Rule #R-04)',
+        steps: [
+          ['Input', 'Verified invoice (₹6,20,000), cost center, and policy matrix'],
+          ['AI Processing', 'Evaluates configured company spend thresholds'],
+          ['Recommendation', 'Suggests 2-stage Finance Manager → Controller approval chain'],
+          ['Explanation', 'Cites Policy Rule #R-04 so approvers see why they were assigned'],
+          ['Human Action', 'Designated human approvers approve, reject, or request changes'],
+          ['Audit Record', 'Approver ID, timestamp, and policy rule version stored']
+        ]
+      }
+    };
+
+    function renderAITab(key) {
+      const d = aiData[key];
+      document.getElementById('ai-pipeline-display').innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+          <div class="text-sm font-bold text-[#0A1628]">${d.title}</div>
+          <div class="font-mono text-[11px] px-2.5 py-1 rounded bg-[#F7F8FA] border border-[#E2E8F0] text-[#1D4ED8]">${d.preview}</div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+          ${d.steps.map(s => `
+            <div class="bg-[#F7F8FA] border border-[#E2E8F0] rounded-md p-3.5">
+              <div class="font-mono text-[10px] font-semibold text-[#1D4ED8] uppercase mb-1">${s[0]}</div>
+              <p class="text-xs text-[#475569] leading-relaxed">${s[1]}</p>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    document.querySelectorAll('.ai-tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.ai-tab-btn').forEach(b => {
+          b.classList.remove('bg-[#0A1628]', 'text-white');
+          b.classList.add('bg-white', 'text-[#475569]', 'border', 'border-[#E2E8F0]');
+        });
+        btn.classList.remove('bg-white', 'text-[#475569]', 'border', 'border-[#E2E8F0]');
+        btn.classList.add('bg-[#0A1628]', 'text-white');
+        renderAITab(btn.dataset.aiTab);
+      });
+    });
+    renderAITab('extraction');
+
+    // Command Center Chart Tooltip
+    function updateChartTip(text) {
+      document.getElementById('chart-tooltip').textContent = text;
+    }
+
+    // Invoice Workspace Unified INR Dataset
+    const invoices = [
+      { id: 'INV-2026-0842', po: 'PO-4410', vendor: 'Bharat Industrial Logistics Pvt. Ltd.', due: '15 Dec 2026', amount: '₹5,10,000', status: 'Exception', ai: 'Variance +₹60,000 vs PO-4410', badge: 'bg-[#FEF2F2] text-[#DC2626]', audit: 'Flagged by AI 3-Way Match (16:42 IST). Payment held.' },
+      { id: 'INV-2026-0839', po: 'PO-4402', vendor: 'Zenith Precision Components', due: '14 Dec 2026', amount: '₹6,20,000', status: 'Pending Approval', ai: '3-Way Matched (99%)', badge: 'bg-[#FFFBEB] text-[#D97706]', audit: 'Stage 1 approved by Finance Manager. Awaiting Controller.' },
+      { id: 'INV-2026-0835', po: 'PO-4398', vendor: 'Apex Cloud Infrastructure', due: '12 Dec 2026', amount: '₹2,85,000', status: 'Ready for Payment', ai: 'Verified (99%)', badge: 'bg-[#ECFDF5] text-[#059669]', audit: 'All approvals complete. Queued in Batch #PB-2026-19.' },
+      { id: 'INV-2026-0831', po: 'PO-4391', vendor: 'Meridian Packaging Solutions', due: '10 Dec 2026', amount: '₹1,42,500', status: 'Verified', ai: 'Verified (98%)', badge: 'bg-[#EFF6FF] text-[#1D4ED8]', audit: 'Penny-drop verified. Ready for batching.' },
+      { id: 'INV-2026-0828', po: 'PO-4385', vendor: 'Kaveri Office Supplies', due: '06 Dec 2026', amount: '₹48,200', status: 'Overdue', ai: 'Review Required (HSN 72%)', badge: 'bg-[#FEF2F2] text-[#DC2626]', audit: 'Overdue by 2 days. Pending HSN/SAC verification.' }
+    ];
+
+    let activeFilter = 'all';
+    let selectedId = invoices[0].id;
+
+    function renderDetailPanel(inv) {
+      document.getElementById('invoice-detail-panel').innerHTML = `
+        <div class="font-mono text-[11px] text-[#64748B] mb-1">INVOICE DETAIL PANEL</div>
+        <div class="text-sm font-bold text-[#0A1628]">${inv.vendor}</div>
+        <div class="font-mono text-xs text-[#475569] mb-4">${inv.id} · ${inv.po} · Due ${inv.due}</div>
+        <div class="p-3 rounded-md bg-white border border-[#E2E8F0] mb-4">
+          <div class="text-[11px] text-[#64748B]">Invoice Total (INR)</div>
+          <div class="text-xl font-bold font-mono tabular-nums text-[#0A1628]">${inv.amount}</div>
+          <span class="mt-2 inline-flex px-2 py-0.5 rounded text-[11px] font-medium ${inv.badge}">${inv.status}</span>
+        </div>
+        <div class="text-xs space-y-2 mb-4">
+          <div><strong class="text-[#0A1628]">AI Status:</strong> <span class="font-mono text-[#475569]">${inv.ai}</span></div>
+          <div><strong class="text-[#0A1628]">Audit Trail:</strong> <span class="text-[#475569]">${inv.audit}</span></div>
+        </div>
+        <button type="button" onclick="showToast('Opened full audit record for ${inv.id}')" class="w-full py-2 rounded-md bg-[#0A1628] text-white text-xs font-semibold hover:bg-[#1E293B]">View Full Audit Record</button>
+      `;
+    }
+
+    function renderInvoiceTable() {
+      const q = document.getElementById('invoice-search').value.toLowerCase();
+      const filtered = invoices.filter(i => (activeFilter === 'all' || i.status === activeFilter) && (i.vendor.toLowerCase().includes(q) || i.id.toLowerCase().includes(q) || i.po.toLowerCase().includes(q)));
+      const tbody = document.getElementById('invoice-table-body');
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-xs text-[#64748B]">No invoices match your search or filter.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = filtered.map(inv => `
+        <tr onclick="selectInvoice('${inv.id}')" class="cursor-pointer transition-colors ${inv.id === selectedId ? 'bg-[#EFF6FF]' : 'hover:bg-[#F7F8FA]'}">
+          <td class="py-2.5 px-3.5 font-medium text-[#0A1628]">${inv.vendor}</td>
+          <td class="py-2.5 px-3.5 font-mono text-[#475569]">${inv.id}</td>
+          <td class="py-2.5 px-3.5 font-mono text-[#475569]">${inv.po}</td>
+          <td class="py-2.5 px-3.5 font-mono tabular-nums text-right font-semibold text-[#0A1628]">${inv.amount}</td>
+          <td class="py-2.5 px-3.5"><span class="inline-flex px-2 py-0.5 rounded text-[11px] font-medium ${inv.badge}">${inv.status}</span></td>
+        </tr>
+      `).join('');
+    }
+
+    function selectInvoice(id) {
+      selectedId = id;
+      const inv = invoices.find(i => i.id === id);
+      if (inv) renderDetailPanel(inv);
+      renderInvoiceTable();
+    }
+
+    document.querySelectorAll('.inv-filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeFilter = btn.dataset.filter;
+        document.querySelectorAll('.inv-filter-btn').forEach(b => {
+          b.classList.remove('bg-[#0A1628]', 'text-white', 'font-semibold');
+          b.classList.add('bg-white', 'border', 'border-[#E2E8F0]', 'text-[#475569]', 'font-medium');
+        });
+        btn.classList.remove('bg-white', 'border', 'border-[#E2E8F0]', 'text-[#475569]', 'font-medium');
+        btn.classList.add('bg-[#0A1628]', 'text-white', 'font-semibold');
+        renderInvoiceTable();
+      });
+    });
+    document.getElementById('invoice-search').addEventListener('input', renderInvoiceTable);
+    selectInvoice(invoices[0].id);
+
+    // Interactive Controls for Intelligence, Exception, Approval, Payment
+    document.getElementById('verify-invoice-btn').addEventListener('click', () => {
+      const val = document.getElementById('gstin-input').value.trim();
+      document.getElementById('verify-status-text').innerHTML = `<span class="text-[#059669] font-semibold">✓ Verified (${val}) by AP Specialist · Logged</span>`;
+      document.getElementById('ocr-header-badge').textContent = 'All Fields Human-Verified';
+      document.getElementById('ocr-header-badge').className = 'font-mono text-[11px] text-[#86EFAC]';
+      showToast(`GSTIN ${val} verified and appended to audit log.`);
+    });
+
+    function handleExceptionAction(msg) {
+      document.getElementById('exception-feedback').innerHTML = `<span class="text-[#1D4ED8] font-semibold">${msg}</span>`;
+      showToast(msg);
+    }
+
+    function handleApprovalAction(state, msg) {
+      const el = document.getElementById('approval-feedback');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      document.getElementById('approval-stage-badge').textContent = state;
+      document.getElementById('approval-history-status').textContent = `${state} · Just now`;
+      showToast(msg);
+    }
+
+    function openAuthModal() {
+      document.getElementById('auth-confirm-check').checked = false;
+      document.getElementById('auth-error-msg').classList.add('hidden');
+      document.getElementById('auth-modal').classList.remove('hidden');
+    }
+    function closeAuthModal() { document.getElementById('auth-modal').classList.add('hidden'); }
+    function confirmBatchAuth() {
+      if (!document.getElementById('auth-confirm-check').checked) {
+        document.getElementById('auth-error-msg').classList.remove('hidden');
+        return;
+      }
+      closeAuthModal();
+      document.getElementById('batch-auth-status').innerHTML = '<span class="text-[#059669] font-semibold">✓ Authorized by Controller · Audit #AUD-99412</span>';
+      showToast('Batch #PB-2026-19 (₹4,27,500) authorized for RTGS release.');
+    }
+
+    // 14 Filterable Edge Cases
+    const edgeCases = [
+      { cat: 'intake', title: 'Invoice Upload', badge: 'Intake', tone: 'bg-[#EFF6FF] text-[#1D4ED8]', copy: 'Drop PDF/PNG invoices (max 25MB) or forward to ap@meridian.payflow.in.' },
+      { cat: 'intake', title: 'Processing State', badge: 'Active', tone: 'bg-[#EFF6FF] text-[#1D4ED8]', copy: 'Extracting vendor, GSTIN, and line items... Typically completes in 4–8 seconds.' },
+      { cat: 'intake', title: 'Failed Extraction', badge: 'Error', tone: 'bg-[#FEF2F2] text-[#DC2626]', copy: 'Password-protected PDF unreadable. Upload an unlocked file or enter manually.' },
+      { cat: 'intake', title: 'Low-Confidence Fields', badge: 'Warning', tone: 'bg-[#FFFBEB] text-[#D97706]', copy: 'GSTIN confidence 68%. Highlighted in amber; human confirmation required.' },
+      { cat: 'exceptions', title: 'Duplicate Warning', badge: 'Exception', tone: 'bg-[#FEF2F2] text-[#DC2626]', copy: 'Potential duplicate of INV-2026-0828 (Kaveri Office · ₹48,200). Inspect before routing.' },
+      { cat: 'exceptions', title: 'Amount Mismatch', badge: 'Exception', tone: 'bg-[#FEF2F2] text-[#DC2626]', copy: 'INV-2026-0842 exceeds PO-4410 by +₹60,000 (Freight Surcharge). Held automatically.' },
+      { cat: 'exceptions', title: 'Missing Purchase Order', badge: 'Warning', tone: 'bg-[#FFFBEB] text-[#D97706]', copy: 'No linked PO found. Route to Non-PO approval policy or attach PO reference.' },
+      { cat: 'governance', title: 'Pending Approval', badge: 'SLA Alert', tone: 'bg-[#FFFBEB] text-[#D97706]', copy: 'Stage 2 pending 14h with Financial Controller. Automated reminder at 24h.' },
+      { cat: 'governance', title: 'Rejected Invoice', badge: 'Rejected', tone: 'bg-[#FEF2F2] text-[#DC2626]', copy: 'Rejected by Finance Manager: "Incorrect billing period." Returned to AP Specialist.' },
+      { cat: 'governance', title: 'Payment on Hold', badge: 'Blocked', tone: 'bg-[#FEF2F2] text-[#DC2626]', copy: 'Disbursement locked due to open variance. Cannot be added to NEFT/RTGS batches.' },
+      { cat: 'governance', title: 'Payment Authorization', badge: 'Control', tone: 'bg-[#ECFDF5] text-[#059669]', copy: 'Confirm Controller dual-control sign-off to release Batch #PB-2026-19 (₹4,27,500).' },
+      { cat: 'system', title: 'Empty State', badge: 'Neutral', tone: 'bg-[#F1F5F9] text-[#475569]', copy: 'Zero active exceptions. All ingested invoices matched within company tolerance.' },
+      { cat: 'system', title: 'Error State', badge: 'System Error', tone: 'bg-[#FEF2F2] text-[#DC2626]', copy: 'Unable to reach ERP sync endpoint. Invoice saved locally; retry queued.' },
+      { cat: 'system', title: 'Success Confirmation', badge: 'Verified', tone: 'bg-[#ECFDF5] text-[#059669]', copy: 'Batch #PB-2026-19 authorized. Immutable audit record #AUD-99412 generated.' }
+    ];
+
+    function renderEdgeCases(cat) {
+      const items = cat === 'all' ? edgeCases : edgeCases.filter(e => e.cat === cat);
+      document.getElementById('edge-cases-grid').innerHTML = items.map(e => `
+        <div class="surface-card rounded-md p-4">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <h4 class="text-xs font-bold text-[#0A1628]">${e.title}</h4>
+            <span class="font-mono text-[10px] px-2 py-0.5 rounded font-medium ${e.tone}">${e.badge}</span>
+          </div>
+          <p class="text-xs text-[#475569] leading-relaxed">"${e.copy}"</p>
+        </div>
+      `).join('');
+    }
+
+    document.querySelectorAll('.edge-filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.edge-filter-btn').forEach(b => {
+          b.classList.remove('bg-[#0A1628]', 'text-white', 'font-semibold');
+          b.classList.add('bg-white', 'border', 'border-[#E2E8F0]', 'text-[#475569]', 'font-medium');
+        });
+        btn.classList.remove('bg-white', 'border', 'border-[#E2E8F0]', 'text-[#475569]', 'font-medium');
+        btn.classList.add('bg-[#0A1628]', 'text-white', 'font-semibold');
+        renderEdgeCases(btn.dataset.edge);
+      });
+    });
+    renderEdgeCases('all');
+
+    // Fullscreen Lightbox Modal
+    const lightboxModal = document.getElementById('lightbox-modal');
+    const lightboxBody = document.getElementById('lightbox-body');
+    const lightboxTitle = document.getElementById('lightbox-title');
+
+    function openLightbox(sourceId, title) {
+      const el = document.getElementById(sourceId);
+      if (!el) return;
+      lightboxTitle.textContent = title;
+      lightboxBody.innerHTML = el.outerHTML;
+      lightboxModal.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeLightbox() {
+      lightboxModal.classList.add('hidden');
+      lightboxBody.innerHTML = '';
+      document.body.style.overflow = '';
+    }
+
+    document.getElementById('lightbox-close').addEventListener('click', closeLightbox);
+    lightboxModal.addEventListener('click', e => { if (e.target === lightboxModal) closeLightbox(); });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        if (!lightboxModal.classList.contains('hidden')) closeLightbox();
+        closeAuthModal();
+      }
+    });
+  </script>
+</body>
+</html>
